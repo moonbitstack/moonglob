@@ -1,13 +1,40 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonbitstack/CHANGE-ME"
+package "moonbitstack/moonglob"
+
+import {
+  "moonbitstack/moonglob/glob",
+  "moonbitstack/moonglob/ignore",
+  "moonbitstack/moonglob/path",
+}
 
 // Values
-pub fn greet(StringView) -> String
+pub fn glob_match(StringView, StringView, options? : @glob.Options) -> Bool raise @glob.Refused
+
+pub fn jail_resolve(StringView, StringView, flavor? : @path.Flavor) -> String raise @path.Refused
+
+pub fn join_path(StringView, StringView, flavor? : @path.Flavor) -> String raise @path.Refused
+
+pub fn normalize_path(StringView, flavor? : @path.Flavor) -> String raise @path.Refused
 
 // Errors
 
 // Types and methods
 
 // Type aliases
+pub using @ignore {type Decision}
+
+pub using @path {type Flavor}
+
+pub using @path {type FsPath}
+
+pub using @glob {type Glob}
+
+pub using @glob {type GlobSet}
+
+pub using @ignore {type IgnoreMatcher}
+
+pub using @glob {type Options}
+
+pub using @path {type Root}
 
 // Traits

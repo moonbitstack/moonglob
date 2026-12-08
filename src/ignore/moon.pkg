@@ -1,0 +1,8 @@
+// Git .gitignore and .moonignore pattern parsing, negation precedence,
+// directory-only filtering, and parent-directory exclusion evaluation.
+// Implements the gitignore pattern specification:
+// https://git-scm.com/docs/gitignore
+
+import {
+  "moonbitstack/moonglob/glob",
+}

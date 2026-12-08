@@ -1,0 +1,49 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonglob/glob"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn glob_match(StringView, StringView, options? : Options) -> Bool raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  UnclosedClass(Int32)
+  UnclosedAlternation(Int32)
+  InvalidRange(String)
+  EmptyPattern
+  InvalidRegex(String)
+}
+pub impl Show for Refused
+
+// Types and methods
+pub struct Glob {
+  // private fields
+}
+pub fn Glob::compile(StringView, options? : Options) -> Self raise Refused
+pub fn Glob::matches(Self, StringView) -> Bool
+pub fn Glob::pattern(Self) -> String
+pub fn Glob::regex_source(Self) -> String
+
+pub struct GlobSet {
+  // private fields
+}
+pub fn GlobSet::compile(ArrayView[String], options? : Options) -> Self raise Refused
+pub fn GlobSet::length(Self) -> Int32
+pub fn GlobSet::matches(Self, StringView) -> Bool
+pub fn GlobSet::matching_indices(Self, StringView) -> Array[Int32]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Options {
+  case_insensitive : Bool
+  dot : Bool
+  literal_separator : Bool
+}
+pub fn Options::default() -> Self
+
+// Type aliases
+
+// Traits

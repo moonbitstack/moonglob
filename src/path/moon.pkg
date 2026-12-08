@@ -1,0 +1,7 @@
+// Zero-IO cross-platform POSIX and Windows path normalization, joining, relative diff,
+// and traversal-safe sandbox path resolution.
+// Implements POSIX.1-2017 pathname resolution and Win32 file namespaces:
+// https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html
+
+import {
+}

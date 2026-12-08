@@ -1,66 +1,38 @@
-# CHANGE-ME
+<h1 align="center">moonglob</h1>
 
-One sentence saying what this is.
+<p align="center"><b>Zero-IO path algebra, sandbox traversal guards, globs, and <code>.gitignore</code> rules for MoonBit.</b></p>
+
+---
 
 ```moonbit
-println(@CHANGE-ME.greet("moonbit"))
+// Normalize paths, join cleanly, and sandbox untrusted inputs without touching a filesystem.
+assert_eq(@moonglob.normalize_path("/a/b/../c/"), "/a/c/")
+assert_eq(@moonglob.jail_resolve("/srv/repo", "src/./lib/../main.mbt"), "/srv/repo/src/main.mbt")
+
+// Linear-time wildcard, globstar, character-class, and brace matching.
+let set = @moonglob.GlobSet::compile(["src/**/*.mbt", "tests/*.mbt"])
+assert_true(set.matches("src/core/lib.mbt"))
+
+// Git .gitignore precedence: negation, directory-only rules, and ancestor pruning.
+let ign = @moonglob.IgnoreMatcher::parse("build/\n!build/keep.txt\n*.tmp\n")
+assert_true(ign.is_ignored("build/keep.txt"))
+assert_true(ign.is_ignored("a/b/scratch.tmp"))
 ```
 
-Run `moon run src/examples/tour` for the whole surface in one go.
+## Packages
 
-## Starting from this template
+| Package | Responsibility | Spec |
+|:--|:--|:--|
+| `path` | POSIX & Windows `FsPath`, lexical normalization, relative diffs, `jail_resolve` traversal/device guards | [POSIX.1-2017](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html) |
+| `glob` | `Glob`, `GlobSet`, `**`, character classes, `{a,b}` alternation, hidden-dot guard, Unicode fold | [POSIX fnmatch](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html#tag_18_13) |
+| `ignore` | `.gitignore` / `.moonignore` `IgnoreMatcher`, negation, directory-only, parent exclusion | [git-gitignore](https://git-scm.com/docs/gitignore) |
 
-1. `gh repo create moonbitstack/<name> --template moonbitstack/moonkit --public`
-2. Replace `CHANGE-ME` everywhere: `moon.mod` (name and repository), the
-   `moon.pkg` files and sources that import the library, and this file's title.
-3. The library is the root package in `src/`, so users write `@<name>.f`. Split it
-   into subpackages named after what they do (`base64/`, `sha2/`, `jwt/`) only
-   where a user would want one without the rest. Delete `src/cmd/` if the
-   repository ships no binary.
-4. Fill in `keywords` and `description` in `moon.mod`. The description is what
-   mooncakes shows, so it says what the package is and what it is not.
-5. Write the specification link into every `moon.pkg`.
-6. Rename `docs/skills/CHANGE-ME/` to the library's name and write its `SKILL.md`:
-   how to add the library, the common tasks with code that compiles against the
-   published version, and the rules that catch people out.
-
-## What is here and what is not
-
-| Carried | Why |
-|:--|:--|
-| `.github/workflows/` | GitHub does not inherit workflows; every repository needs its own copy |
-| `moon.mod`, `src/`, `src/cmd/main/`, `src/examples/tour/` | Sources under `src/` so the root holds only entry points; the library is the root package, the binary and the examples sit beside it |
-| `docs/skills/` | The Agent Skill for the library, released with each version and carried inside the module |
-| `.gitignore`, `.moonignore` | The second one exists because `.gitignore`'s `!.git*` would otherwise pull the whole object database into a published tarball |
-| `LICENSE` | Apache-2.0, the same across the organisation |
-
-**Issue and pull-request templates are not here.** The organisation's `.github`
-repository supplies them to every repository that has none of its own; a copy
-here would shadow that one and then drift from it. A repository adds its own
-only when it needs something the organisation's does not cover.
-
-## The gate
-
-Every commit passes this, with each exit code seen to be zero:
+## Install
 
 ```bash
-moon clean && moon fmt && moon check --target all --deny-warn \
-  && moon build --target all && moon test --target all
+moon add moonbitstack/moonglob
 ```
-
-Before a release, `moon info --target all && git diff --exit-code` as well: the
-generated interface is checked in, and a difference means the interface moved
-without anyone saying so.
-
-## Releasing
-
-Push a signed tag `v<version>`. `release.yml` runs the tests first and publishes
-only if they pass and the organisation variable `MOONCAKES_PUBLISH` is `true`.
-Each skill under `docs/skills/` then goes to [mooncakes.io/skills](https://mooncakes.io/skills)
-at the same version, in a job of its own so that rerunning a failure does not
-publish the module twice. Releases cannot be overwritten or deleted, so a mistake
-means the next version. The major version stays at 0.
 
 ## Licence
 
-Apache-2.0.
+Apache-2.0. See [LICENSE](LICENSE).

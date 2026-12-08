@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonglob/ignore"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonglob/glob",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Decision {
+  ignored : Bool
+  matched_line : Int32?
+  negated : Bool
+}
+pub impl Show for Decision
+
+pub struct IgnoreMatcher {
+  // private fields
+}
+pub fn IgnoreMatcher::add_lines(Self, StringView) -> Unit raise @glob.Refused
+pub fn IgnoreMatcher::decide(Self, StringView, is_dir? : Bool) -> Decision
+pub fn IgnoreMatcher::empty(case_insensitive? : Bool) -> Self
+pub fn IgnoreMatcher::is_ignored(Self, StringView, is_dir? : Bool) -> Bool
+pub fn IgnoreMatcher::parse(StringView, case_insensitive? : Bool) -> Self raise @glob.Refused
+pub fn IgnoreMatcher::rule_count(Self) -> Int32
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,9 @@
+// Linear-time wildcard, character-class, brace alternation, and globstar matching
+// built on finite-state regular expressions and Unicode full case folding.
+// Implements POSIX.2 fnmatch / shell pathname expansion semantics:
+// https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html#tag_18_13
+
+import {
+  "moonbitstack/moonregex",
+  "moonbitstack/moonucd",
+}

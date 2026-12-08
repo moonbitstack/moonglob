@@ -1,2 +1,9 @@
-// What this package implements, and a first-hand link to the specification it
-// implements. A package without that link is not finished.
+// Zero-IO cross-platform path algebra, sandbox traversal guards, globs, and
+// .gitignore evaluation built over POSIX.1-2017, POSIX fnmatch, and Git gitignore specs.
+// https://git-scm.com/docs/gitignore
+
+import {
+  "moonbitstack/moonglob/path",
+  "moonbitstack/moonglob/glob",
+  "moonbitstack/moonglob/ignore",
+}

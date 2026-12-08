@@ -1,0 +1,64 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonglob/path"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn jail_resolve(StringView, StringView, flavor? : Flavor) -> String raise Refused
+
+pub fn join_path(StringView, StringView, flavor? : Flavor) -> String raise Refused
+
+pub fn normalize_path(StringView, flavor? : Flavor) -> String raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  NullByte(Int32)
+  SandboxEscape(String)
+  InvalidPath(String)
+}
+pub impl Show for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Flavor {
+  Posix
+  Windows
+}
+pub impl Show for Flavor
+
+#derive(Eq, @debug.Debug)
+pub struct FsPath {
+  // private fields
+}
+pub fn FsPath::basename(Self) -> String
+pub fn FsPath::ext(Self) -> String
+pub fn FsPath::flavor(Self) -> Flavor
+pub fn FsPath::has_trailing_sep(Self) -> Bool
+pub fn FsPath::is_abs(Self) -> Bool
+pub fn FsPath::join(Self, Self) -> Self
+pub fn FsPath::normalize(Self) -> Self
+pub fn FsPath::parent(Self) -> Self?
+pub fn FsPath::parse(StringView, flavor? : Flavor) -> Self raise Refused
+pub fn FsPath::relative_to(Self, Self) -> Self raise Refused
+pub fn FsPath::root(Self) -> Root
+pub fn FsPath::segments(Self) -> ArrayView[String]
+pub fn FsPath::stem(Self) -> String
+pub fn FsPath::to_native_string(Self) -> String
+pub fn FsPath::to_posix_string(Self) -> String
+pub impl Show for FsPath
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Root {
+  None
+  PosixRoot
+  Drive(Char)
+  Unc(server~ : String, share~ : String)
+}
+pub impl Show for Root
+
+// Type aliases
+
+// Traits

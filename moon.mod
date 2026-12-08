@@ -1,15 +1,29 @@
-name = "moonbitstack/CHANGE-ME"
+name = "moonbitstack/moonglob"
 
-version = "0.1.0"
+version = "0.0.1"
+
+import {
+  "moonbitstack/moonregex@0.2.2",
+  "moonbitstack/moonucd@0.2.2",
+}
 
 readme = "README.md"
 
-repository = "https://github.com/moonbitstack/CHANGE-ME"
+repository = "https://github.com/moonbitstack/moonglob"
 
 license = "Apache-2.0"
 
-keywords = [ "moonbit", "CHANGE-ME" ]
+keywords = [
+  "path",
+  "glob",
+  "gitignore",
+  "ignore",
+  "fnmatch",
+  "sandbox",
+  "path-normalization",
+  "moonbit",
+]
 
-description = "One sentence saying what this is and what it is not."
+description = "Zero-IO cross-platform path algebra, sandbox traversal guards, globs, and .gitignore matching for MoonBit."
 
 source = "src"
