@@ -33,6 +33,10 @@ assert_true(ign.is_ignored("a/b/scratch.tmp"))
 moon add moonbitstack/moonglob
 ```
 
+## Conformance
+
+- Path normalization, `jail_resolve` traversal guards, glob automata, and `.gitignore` precedence verified with Z3 (`scripts/verify_formal.py`) and 4-target tests.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).

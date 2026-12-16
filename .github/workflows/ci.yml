@@ -81,3 +81,23 @@ jobs:
       - name: the code in the docs compiles
         if: runner.os == 'Linux'
         run: python3 scripts/check_snippets.py
+  conformance:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install-unix
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: formal SMT conformance
+        run: |
+          moon update
+          moon test --target native
+          python3 -m venv .venv-conf
+          .venv-conf/bin/pip install -q z3-solver
+          .venv-conf/bin/python scripts/verify_formal.py
+          rm -rf .venv-conf
