@@ -5,9 +5,9 @@
 /// Outcome of evaluating a path against an `IgnoreMatcher`.
 #derive(Eq, Debug)
 pub(all) struct Decision {
-  ignored : Bool
-  matched_line : Int32?
-  negated : Bool
+  ignored : Bool // Whether the path is excluded by the active rules.
+  matched_line : Int32? // 1-based source line of the last matching rule, or None.
+  negated : Bool // Whether that last matching rule was a negation (`!`).
 }
 
 ///|

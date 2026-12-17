@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide — moonglob</title>
+<meta name="description" content="A progressive guide to moonglob: path algebra, sandbox resolution, glob matching and layered ignore rules, with compilable snippets and real outputs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='72' height='72' fill='%23fff'/%3E%3Cpath d='M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z' fill='%23000'/%3E%3Cpath d='M18 9 L22 12 L58 56 L54 59 Z' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ffd400' stroke-width='10' stroke-linecap='round' transform='translate(2.5 2.5)'/%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ff3d95' stroke-width='10' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+<script>
+(function () {
+  var root = document.documentElement;
+  var mode = sessionStorage.getItem("mg-theme") || "system";
+  var tz = sessionStorage.getItem("mg-tz") || (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
+  var theme;
+  if (mode === "light") theme = "light";
+  else if (mode === "dark") theme = "dark";
+  else if (mode === "scheduled") {
+    var hour = new Date().getHours();
+    try { hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).format(new Date())); } catch (e) {}
+    theme = hour >= 7 && hour < 19 ? "light" : "dark";
+  } else {
+    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  root.dataset.theme = theme;
+  root.dataset.scheme = mode;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.page-head { padding: clamp(28px, 4.4vw, 58px) 0 20px; border-bottom: 2px solid var(--ink); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 30px; }
+.page-head h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(54px, 9vw, 124px);
+  line-height: .8;
+  letter-spacing: -.05em;
+  text-transform: uppercase;
+  margin: 10px 0 0;
+}
+.page-head h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -.01em; color: var(--pine); }
+.page-head__note { max-width: 38ch; color: var(--ink-soft); font-size: 14.5px; margin: 0; }
+.guide-layout { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: clamp(22px, 4vw, 54px); align-items: start; padding: 22px 0 0; }
+.guide-index {
+  position: sticky;
+  top: 14px;
+  border: 2px solid var(--ink);
+  background: var(--paper-hi);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+}
+.guide-index__head { font-size: 8.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 1.5px solid var(--ink); padding-bottom: 7px; margin-bottom: 7px; }
+.guide-index a { display: flex; gap: 8px; text-decoration: none; color: var(--ink); padding: 6px 5px; border-bottom: 1px dotted var(--rule); line-height: 1.4; }
+.guide-index a:last-child { border-bottom: none; }
+.guide-index a b { color: var(--pink); font-weight: 700; }
+.guide-index a:hover { background: var(--yellow); color: var(--on-accent); }
+.guide-index a:hover b { color: var(--on-accent); }
+.step { padding: 26px 0 30px; border-top: 2px solid var(--ink); scroll-margin-top: 14px; }
+.step:first-child { border-top: none; padding-top: 6px; }
+.step__head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 12px; }
+.step__no { font-family: var(--display); font-weight: 400; font-size: clamp(44px, 5.4vw, 72px); line-height: .78; letter-spacing: -.04em; color: var(--pink); flex: none; }
+.step:nth-of-type(2) .step__no { color: var(--blue); }
+.step:nth-of-type(3) .step__no { color: var(--pine); }
+.step:nth-of-type(4) .step__no { color: var(--pink); }
+.step:nth-of-type(5) .step__no { color: var(--blue); }
+.step:nth-of-type(6) .step__no { color: var(--yellow); -webkit-text-stroke: 1.5px var(--ink); }
+.step:nth-of-type(7) .step__no { color: var(--pine); }
+.step h2 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 3.2vw, 42px); line-height: .92; letter-spacing: -.03em; text-transform: uppercase; margin: 4px 0 0; }
+.step h3 { font-family: var(--display); font-weight: 400; font-size: clamp(18px, 1.9vw, 24px); line-height: 1; letter-spacing: -.01em; text-transform: uppercase; margin: 22px 0 8px; }
+.step p { max-width: 70ch; color: var(--ink); }
+.step p.muted { color: var(--ink-soft); }
+.step ul { max-width: 70ch; padding-left: 18px; }
+.step li { margin-bottom: 5px; }
+.note {
+  position: relative;
+  margin: 14px 0;
+  padding: 11px 14px 11px 20px;
+  border: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--yellow) 26%, var(--paper-hi));
+  max-width: 74ch;
+  font-size: 14px;
+}
+.note::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  bottom: 4px;
+  width: 5px;
+  background: var(--pink);
+  clip-path: polygon(0 0, 100% 3px, 100% calc(100% - 3px), 0 100%);
+}
+.note b { font-family: var(--mono); font-size: .82em; letter-spacing: .04em; text-transform: uppercase; }
+.snippet { margin: 14px 0 10px; display: grid; gap: 9px; max-width: 860px; }
+.out-label { font-family: var(--mono); font-size: 8.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: -4px; }
+@media (max-width: 960px) {
+  .guide-layout { grid-template-columns: minmax(0, 1fr); }
+  .guide-index { position: static; max-height: none; }
+  .guide-index a { display: inline-flex; border-bottom: none; margin-right: 4px; }
+}
+@media (max-width: 560px) {
+  .step__head { gap: 10px; }
+  .step__no { font-size: 40px; }
+}
+</style>
+</head>
+<body>
+<header class="ticket">
+  <div class="ticket__row">
+    <a class="brand" href="index.html">
+      <svg class="brand__logo" viewBox="0 0 72 72" aria-hidden="true">
+        <defs>
+          <mask id="brand-cut-guide">
+            <rect width="72" height="72" fill="#fff"/>
+            <g fill="#000">
+              <path d="M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z"/>
+              <path d="M18 9 L22 12 L58 56 L54 59 Z"/>
+            </g>
+          </mask>
+        </defs>
+        <g mask="url(#brand-cut-guide)">
+          <g style="mix-blend-mode:var(--blend)">
+            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="10" stroke-linecap="round" transform="translate(2.5 2.5)"/>
+            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="10" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+      <span class="brand__name">moonglob</span>
+      <span class="brand__issue">Proof № 02<br>field guide</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Index</a>
+      <a class="is-active" href="guide.html">Guide</a>
+      <a href="api.html">API</a>
+      <a href="demo.html">Bench</a>
+      <a class="nav__gh" href="https://github.com/moonbitstack/moonglob">GitHub ↗</a>
+    </nav>
+    <button class="theme-btn" id="theme-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-drawer">
+      <span class="theme-btn__lamp" aria-hidden="true"></span>
+      <span id="theme-label">System</span>
+    </button>
+  </div>
+  <div class="theme-drawer" id="theme-drawer" role="dialog" aria-label="Colour scheme and time zone" hidden>
+    <div class="theme-drawer__head">Press sheet / colour proof</div>
+    <div class="theme-options" role="group" aria-label="Colour mode">
+      <button class="theme-opt" type="button" data-theme-mode="system">System</button>
+      <button class="theme-opt" type="button" data-theme-mode="light">Light</button>
+      <button class="theme-opt" type="button" data-theme-mode="dark">Dark</button>
+      <button class="theme-opt" type="button" data-theme-mode="scheduled">Scheduled</button>
+    </div>
+    <label class="theme-tz">Time zone for scheduled mode
+      <select id="theme-tz" aria-label="Time zone"></select>
+    </label>
+    <p class="theme-note">Scheduled prints light between 07:00 and 19:00 in the chosen zone, dark otherwise. Saved for this browsing session.</p>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow"><i></i>Field guide · seven stops</span>
+      <h1>Walk the <em>wild</em><br>path.</h1>
+    </div>
+    <p class="page-head__note">Every snippet on this page compiles against the library and shows the output it actually produces. Start at install, end with layered ignore rules.</p>
+  </div>
+
+  <div class="guide-layout">
+    <nav class="guide-index" aria-label="Guide steps">
+      <div class="guide-index__head">Route card</div>
+      <a href="#step-1"><b>01</b> Install and first call</a>
+      <a href="#step-2"><b>02</b> Parse and fold a path</a>
+      <a href="#step-3"><b>03</b> Windows roots and joins</a>
+      <a href="#step-4"><b>04</b> Sandbox with jail_resolve</a>
+      <a href="#step-5"><b>05</b> Globs and GlobSet</a>
+      <a href="#step-6"><b>06</b> Ignore rules and layers</a>
+      <a href="#step-7"><b>07</b> Facade and error types</a>
+    </nav>
+
+    <div class="guide-body">
+      <section class="step" id="step-1">
+        <div class="step__head"><div class="step__no">01</div><h2>Install and take a first shortcut</h2></div>
+        <p>Add the module and import the root package. <code>jail_resolve</code> parses a relative path, walks it against a root, collapses <code>.</code> and <code>..</code>, and returns a native string for the chosen flavour.</p>
+        <div class="snippet">
+          <div class="proof-box">
+            <div class="proof-box__bar"><span>Snippet 01</span><span>jail_resolve</span></div>
+<pre data-lang="mbt"><code><span class="c-kw">let</span> safe = @moonglob.jail_resolve(
+  <span class="c-str">"/srv/repo"</span>, <span class="c-str">"src/./lib/../main.mbt"</span>,
+)
+assert_eq(safe, <span class="c-str">"/srv/repo/src/main.mbt"</span>)</code></pre>
+          </div>
+          <div class="out-label">Output</div>
+          <div class="out-box">safe = "/srv/repo/src/main.mbt"</div>
+        </div>
+        <p class="muted">The POSIX flavour is the default. Pass <code>flavor=@path.Windows</code> when the input is a Windows path; the returned string then uses backslashes.</p>
+      </section>
+
+      <section class="step" id="step-2">
+        <div class="step__head"><div class="step__no">02</div><h2>Parse and fold a path</h2></div>
+        <p><code>FsPath::parse</code> splits a raw string into a root and segments without touching a filesystem. <code>normalize</code> then collapses <code>.</code> and <code>..</code> lexically; the anchor clamps any excess <code>..</code>.</p>
+        <div class="snippet">
+          <div class="proof-box">
+            <div class="proof-box__bar"><span>Snippet 02</span><span>FsPath</span></div>
+<pre data-lang="mbt"><code><span class="c-kw">let</span> p = @moonglob.FsPath::parse(<span class="c-str">"/var/log/./app/../app/app.log"</span>)
+<span class="c-kw">let</span> n = p.normalize()
+assert_eq(n.to_posix_string(), <span class="c-str">"/var/log/app/app.log"</span>)
+assert_eq(n.basename(), <span class="c-str">"app.log"</span>)
+assert_eq(n.stem(), <span class="c-str">"app"</span>)
+assert_eq(n.ext(), <span class="c-str">"log"</span>)
+assert_eq(n.parent().unwrap().to_posix_string(), <span class="c-str">"/var/log/app"</span>)</code></pre>
+          </div>
+          <div class="out-label">Output</div>
+          <div class="out-box">normalized = "/var/log/app/app.log"
+basename = "app.log" · stem = "app" · ext = "log"
+parent   = Some("/var/log/app")</div>
+        </div>
+        <p>Leading dots belong to the basename: <code>.bashrc</code> has stem <code>.bashrc</code> and an empty extension. A trailing separator is preserved by <code>has_trailing_sep</code>; a bare root has no parent.</p>
+        <div class="note"><b>Fold rules.</b> Excess <code>..</code> in an anchored path stays at the root (<code>/../../x</code> becomes <code>/x</code>); in a relative path it is kept (<code>../a/b/../c</code> becomes <code>../a/c</code>).</div>
+      </section>
+
+      <section class="step" id="step-3">
+        <div class="step__head"><div class="step__no">03</div><h2>Windows roots, joins and relative diffs</h2></div>
+        <p>The Windows flavour understands drive roots, mixed separators, extended-length <code>\\?\</code> prefixes and UNC shares. <code>normalize_path</code> and <code>join_path</code> are the one-call conveniences over <code>FsPath</code>.</p>
+        <div class="snippet">
+          <div class="proof-box">
+            <div class="proof-box__bar"><span>Snippet 03</span><span>Windows · join · relative</span></div>
+<pre data-lang="mbt"><code><span class="c-kw">let</span> win = @moonglob.FsPath::parse(
+  <span class="c-str">"c:/proj/sub/../src\\main.mbt"</span>, flavor=@path.Windows,
+)
+assert_eq(win.root(), @path.Drive(<span class="c-str">'C'</span>))
+assert_eq(win.normalize().to_native_string(), <span class="c-str">"C:\\proj\\src\\main.mbt"</span>)
+<span class="c-kw">let</span> unc = @moonglob.FsPath::parse(
+  <span class="c-str">"\\\\?\\UNC\\fileserver\\share\\dir\\file.txt"</span>, flavor=@path.Windows,
+)
+assert_eq(unc.root(), @path.Unc(server=<span class="c-str">"fileserver"</span>, share=<span class="c-str">"share"</span>))
+
+assert_eq(
+  @moonglob.join_path(<span class="c-str">"/srv/app"</span>, <span class="c-str">"config/../data/db.sqlite"</span>),
+  <span class="c-str">"/srv/app/data/db.sqlite"</span>,
+)
+<span class="c-kw">let</span> target = @moonglob.FsPath::parse(<span class="c-str">"/var/log/app/app.log"</span>)
+<span class="c-kw">let</span> base = @moonglob.FsPath::parse(<span class="c-str">"/var/lib"</span>)
+assert_eq(target.relative_to(base).to_posix_string(), <span class="c-str">"../log/app/app.log"</span>)</code></pre>
+          </div>
+          <div class="out-label">Output</div>
+          <div class="out-box">win.root()    = Drive('C')
+win.normalize = "C:\\proj\\src\\main.mbt"
+unc.root()    = Unc(server="fileserver", share="share")
+joined        = "/srv/app/data/db.sqlite"
+relative      = "../log/app/app.log"</div>
+        </div>
+        <p>An anchored child replaces the base when joined (<code>join_path("/srv/app", "/etc/passwd")</code> is <code>"/etc/passwd"</code>). Diffing paths of different flavours or roots raises <code>InvalidPath</code>.</p>
+      </section>
+
+      <section class="step" id="step-4">
+        <div class="step__head"><div class="step__no">04</div><h2>Fence untrusted input with jail_resolve</h2></div>
+        <p><code>jail_resolve</code> is the guarded sibling of <code>join_path</code>. The untrusted argument must be relative, NUL-free and must never dip below the root at any intermediate step — even if a later segment would re-enter the jail. Windows input additionally rejects reserved device names (such as <code>CON</code>, <code>NUL</code>, <code>COM1</code>) and segments ending in a space or dot.</p>
+        <div class="snippet">
+          <div class="proof-box">
+            <div class="proof-box__bar"><span>Snippet 04</span><span>traversal · NUL · device names</span></div>
+<pre data-lang="mbt"><code><span class="c-kw">let</span> escaped = <span class="c-kw">try</span> {
+  <span class="c-kw">let</span> _ = @moonglob.jail_resolve(<span class="c-str">"/srv/repo"</span>, <span class="c-str">"a/../../etc/passwd"</span>)
+  <span class="c-kw">false</span>
+} <span class="c-kw">catch</span> {
+  @path.SandboxEscape(_) => <span class="c-kw">true</span>
+  _e => <span class="c-kw">false</span>
+}
+assert_true(escaped)
+
+<span class="c-kw">let</span> nul = <span class="c-kw">try</span> {
+  <span class="c-kw">let</span> _ = @moonglob.jail_resolve(<span class="c-str">"/srv/repo"</span>, <span class="c-str">"a\u{0}b"</span>)
+  <span class="c-kw">-1</span>
+} <span class="c-kw">catch</span> {
+  @path.NullByte(idx) => idx
+  _e => <span class="c-kw">-1</span>
+}
+assert_eq(nul, <span class="c-kw">1</span>)
+
+<span class="c-kw">let</span> device = <span class="c-kw">try</span> {
+  <span class="c-kw">let</span> _ = @moonglob.jail_resolve(
+    <span class="c-str">"C:\\jail"</span>, <span class="c-str">"CON"</span>, flavor=@path.Windows,
+  )
+  <span class="c-str">"admitted"</span>
+} <span class="c-kw">catch</span> {
+  @path.InvalidPath(_) => <span class="c-str">"refused"</span>
+  _e => <span class="c-str">"other"</span>
+}
+assert_eq(device, <span class="c-str">"refused"</span>)</code></pre>
+          </div>
+          <div class="out-label">Output</div>
+          <div class="out-box">escaping via ..   -> <b>Refused</b> : SandboxEscape("path escapes sandbox root via '..'")
+NUL byte at index -> <b>Refused</b> : NullByte(1)
+Windows "CON"     -> <b>Refused</b> : InvalidPath("reserved Windows device name: CON")
+absolute override -> <b>Refused</b> : SandboxEscape("absolute path cannot enter sandbox")</div>
+        </div>
+        <div class="note"><b>Why stepwise?</b> Checking depth at every segment refuses <code>a/../../b</code> even though the final path looks inside the jail — the intermediate step would escape through a symlink or mount in a real filesystem.</div>
+      </section>
+
+      <section class="step" id="step-5">
+        <div class="step__head"><div class="step__no">05</div><h2>Compile globs and scan with GlobSet</h2></div>
+        <p><code>Glob::compile</code> lowers a pattern to a linear-time automaton. By default <code>literal_separator</code> is on, <code>*</code> does not cross <code>/</code>, <code>**</code> matches zero or more directory levels, and wildcards do not match a leading dot. <code>{a,b}</code> expands to alternatives before compilation.</p>
+        <div class="snippet">
+          <div class="proof-box">
+            <div class="proof-box__bar"><span>Snippet 05</span><span>glob_match · Glob · GlobSet</span></div>
+<pre data-lang="mbt"><code>assert_true(@moonglob.glob_match(<span class="c-str">"src/**/*.mbt"</span>, <span class="c-str">"src/main.mbt"</span>))
+assert_true(@moonglob.glob_match(<span class="c-str">"src/**/*.mbt"</span>, <span class="c-str">"src/a/b/c.mbt"</span>))
+assert_false(@moonglob.glob_match(<span class="c-str">"src/**/*.mbt"</span>, <span class="c-str">"src/.hidden/c.mbt"</span>))
+assert_true(@moonglob.glob_match(<span class="c-str">"v[0-9].txt"</span>, <span class="c-str">"v7.txt"</span>))
+assert_false(@moonglob.glob_match(<span class="c-str">"v[!0-9].txt"</span>, <span class="c-str">"v7.txt"</span>))
+assert_true(@moonglob.glob_match(<span class="c-str">"src/{lib,main}.mbt"</span>, <span class="c-str">"src/main.mbt"</span>))
+assert_true(@moonglob.glob_match(<span class="c-str">"BUILD/*.MD"</span>, <span class="c-str">"build/readme.md"</span>, options={
+  case_insensitive: <span class="c-kw">true</span>,
+  dot: <span class="c-kw">false</span>,
+  literal_separator: <span class="c-kw">true</span>,
+}))
+
+<span class="c-kw">let</span> g = @moonglob.Glob::compile(<span class="c-str">"src/**/*.mbt"</span>)
+assert_eq(g.regex_source(), <span class="c-str">"src/(?:[^./][^/]*/)*[^./][^/]*\\.mbt"</span>)
+<span class="c-kw">let</span> set = @moonglob.GlobSet::compile([
+  <span class="c-str">"src/**/*.mbt"</span>, <span class="c-str">"tests/*.mbt"</span>, <span class="c-str">"README.md"</span>,
+])
+assert_eq(set.length(), <span class="c-kw">3</span>)
+assert_eq(set.matching_indices(<span class="c-str">"src/glob/glob_test.mbt"</span>), [<span class="c-kw">0</span>])
+assert_true(set.matches(<span class="c-str">"README.md"</span>))
+assert_false(set.matches(<span class="c-str">"docs/guide.html"</span>))</code></pre>
+          </div>
+          <div class="out-label">Output</div>
+          <div class="out-box">src/**/*.mbt          -> src/a/b/c.mbt : true
+src/**/*.mbt          -> src/.hidden/c.mbt : false
+v[!0-9].txt           -> v7.txt : false
+src/{lib,main}.mbt    -> src/main.mbt : true
+lowered regex         = src/(?:[^./][^/]*/)*[^./][^/]*\.mbt
+GlobSet length        = 3
+matching_indices      = [0]
+README.md             = true</div>
+        </div>
+        <p>Leave <code>literal_separator</code> off to match <code>/</code> with <code>*</code> and <code>?</code>; turn <code>dot</code> on to let wildcards match a leading dot. With <code>case_insensitive</code> on, both patterns and candidates are Unicode-folded.</p>
+        <h3>Refusals</h3>
+        <p>Malformed patterns do not compile silently. Match the error type from the <code>glob</code> package when you need the reason:</p>
+        <div class="snippet">
+          <div class="proof-box">
+            <div class="proof-box__bar"><span>Snippet 05b</span><span>compile errors</span></div>
+<pre data-lang="mbt"><code><span class="c-kw">let</span> closed = <span class="c-kw">try</span> {
+  <span class="c-kw">let</span> _ = @moonglob.Glob::compile(<span class="c-str">"src/[abc"</span>)
+  <span class="c-str">"compiled"</span>
+} <span class="c-kw">catch</span> {
+  @glob.UnclosedClass(_) => <span class="c-str">"UnclosedClass"</span>
+  _e => <span class="c-str">"other"</span>
+}
+assert_eq(closed, <span class="c-str">"UnclosedClass"</span>)
+<span class="c-kw">let</span> empty = <span class="c-kw">try</span> {
+  <span class="c-kw">let</span> _ = @moonglob.Glob::compile(<span class="c-str">""</span>)
+  <span class="c-str">"compiled"</span>
+} <span class="c-kw">catch</span> {
+  @glob.EmptyPattern => <span class="c-str">"EmptyPattern"</span>
+  _e => <span class="c-str">"other"</span>
+}
+assert_eq(empty, <span class="c-str">"EmptyPattern"</span>)</code></pre>
+          </div>
+          <div class="out-label">Output</div>
+          <div class="out-box">"src/[abc" -> <b>Refused</b> : UnclosedClass(4)
+""          -> <b>Refused</b> : EmptyPattern
+"a{b,c"     -> <b>Refused</b> : UnclosedAlternation(3)
+"[z-a]"     -> <b>Refused</b> : InvalidRange("z-a")</div>
+        </div>
+      </section>
+
+      <section class="step" id="step-6">
+        <div class="step__head"><div class="step__no">06</div><h2>Layer ignore rules with IgnoreMatcher</h2></div>
+        <p><code>IgnoreMatcher::parse</code> reads <code>.gitignore</code>-formatted text. Blank lines and comment lines are skipped but still advance the line counter, so <code>matched_line</code> and <code>rule_count</code> point at real input lines. Later rules override earlier ones; a negative rule re-includes only when its parent directory is not ignored.</p>
+        <div class="snippet">
+          <div class="proof-box">
+            <div class="proof-box__bar"><span>Snippet 06</span><span>IgnoreMatcher</span></div>
+<pre data-lang="mbt"><code><span class="c-kw">let</span> rules = @moonglob.IgnoreMatcher::parse(
+  <span class="c-str">"# build artefacts\n*.log\n!audit.log\nbuild/\n!build/important.txt\n/TODO\n"</span>,
+)
+assert_eq(rules.rule_count(), <span class="c-kw">5</span>)
+assert_true(rules.is_ignored(<span class="c-str">"run.log"</span>))
+assert_false(rules.is_ignored(<span class="c-str">"audit.log"</span>))
+assert_true(rules.is_ignored(<span class="c-str">"build"</span>, is_dir=<span class="c-kw">true</span>))
+assert_false(rules.is_ignored(<span class="c-str">"build"</span>, is_dir=<span class="c-kw">false</span>))
+assert_true(rules.is_ignored(<span class="c-str">"build/important.txt"</span>))
+assert_true(rules.is_ignored(<span class="c-str">"TODO"</span>))
+assert_false(rules.is_ignored(<span class="c-str">"docs/TODO"</span>))
+
+<span class="c-kw">let</span> rejoin = @moonglob.IgnoreMatcher::parse(<span class="c-str">"*.log\n!audit.log"</span>)
+<span class="c-kw">let</span> d = rejoin.decide(<span class="c-str">"audit.log"</span>)
+assert_eq(d.ignored, <span class="c-kw">false</span>)
+assert_eq(d.matched_line, Some(<span class="c-kw">2</span>))
+assert_eq(d.negated, <span class="c-kw">true</span>)
+
+<span class="c-kw">let</span> extra = @moonglob.IgnoreMatcher::empty()
+extra.add_lines(<span class="c-str">"*.tmp\n!keep.tmp\n"</span>)
+extra.add_lines(<span class="c-str">"secret/\n"</span>)
+assert_eq(extra.rule_count(), <span class="c-kw">3</span>)
+assert_true(extra.is_ignored(<span class="c-str">"dir/drop.tmp"</span>))
+assert_false(extra.is_ignored(<span class="c-str">"dir/keep.tmp"</span>))
+assert_true(extra.is_ignored(<span class="c-str">"secret/key"</span>))</code></pre>
+          </div>
+          <div class="out-label">Output</div>
+          <div class="out-box">rule_count()                  = 5
+audit.log                     = false  (matched_line 3, negated = true)
+build/ (dir)                  = true   (matched_line 4)
+build/important.txt           = true   (parent build/ stays ignored, line 4)
+docs/TODO                     = false  (anchored /TODO matches root only)
+extra rule_count()            = 3
+extra.is_ignored("secret/key")= true   (secret/ excludes the subtree)</div>
+        </div>
+        <div class="note"><b>Parent exclusion wins.</b> In the first matcher <code>!build/important.txt</code> cannot re-include the file because the ancestor directory <code>build/</code> is still ignored. Re-include the directory itself (<code>!build/</code>) first if you want a child back.</div>
+        <p class="muted">Escapes mirror git: <code>\#</code> and <code>\!</code> start a literal pattern, a trailing backslash escapes a space, and <code>\{</code> stays a literal brace rather than a glob alternation. Set <code>case_insensitive=true</code> on <code>parse</code> or <code>empty</code> when your tree ignores case.</p>
+      </section>
+
+      <section class="step" id="step-7">
+        <div class="step__head"><div class="step__no">07</div><h2>Facade, subpackages and error types</h2></div>
+        <p>The root package <code>moonbitstack/moonglob</code> re-exports every function and data type, so most programs need one import. When you match on concrete refusal variants or construct option records through a package alias, import the subpackage directly: <code>moonbitstack/moonglob/path</code>, <code>/glob</code>, or <code>/ignore</code>.</p>
+        <div class="snippet">
+          <div class="proof-box">
+            <div class="proof-box__bar"><span>Snippet 07</span><span>facade recap</span></div>
+<pre data-lang="mbt"><code><span class="c-kw">let</span> trap = @moonglob.IgnoreMatcher::parse(<span class="c-str">"*.tmp\n"</span>)
+assert_true(trap.is_ignored(<span class="c-str">"cache/a.tmp"</span>))
+<span class="c-kw">let</span> normalized = @moonglob.normalize_path(<span class="c-str">"/a/b/../c/"</span>)
+assert_eq(normalized, <span class="c-str">"/a/c/"</span>)
+assert_true(@moonglob.glob_match(<span class="c-str">"**/*.mbt"</span>, <span class="c-str">"src/lib.mbt"</span>))</code></pre>
+          </div>
+          <div class="out-label">Output</div>
+          <div class="out-box">trap.is_ignored("cache/a.tmp") = true
+normalize_path("/a/b/../c/")   = "/a/c/"
+glob_match("**/*.mbt", "src/lib.mbt") = true</div>
+        </div>
+        <p>Next stops: browse the <a href="api.html">API reference</a> for every signature, or open the <a href="demo.html">wilderness bench</a> to try the compiled engine interactively.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <span class="colophon__mark">
+    <svg viewBox="0 0 72 72" aria-hidden="true">
+      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-linecap="round" transform="translate(2 2)"/>
+    </svg>
+    moonglob — field guide · Apache-2.0
+  </span>
+  <span class="colophon__links">
+    <a href="index.html">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="demo.html">Bench</a>
+    <a href="https://github.com/moonbitstack/moonglob">github.com/moonbitstack/moonglob ↗</a>
+  </span>
+</footer>
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

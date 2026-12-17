@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference — moonglob</title>
+<meta name="description" content="Complete API reference for moonglob: path, glob, ignore and the root facade, generated from pkg.generated.mbti and source doc comments.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='72' height='72' fill='%23fff'/%3E%3Cpath d='M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z' fill='%23000'/%3E%3Cpath d='M18 9 L22 12 L58 56 L54 59 Z' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ffd400' stroke-width='10' stroke-linecap='round' transform='translate(2.5 2.5)'/%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ff3d95' stroke-width='10' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+<script>
+(function () {
+  var root = document.documentElement;
+  var mode = sessionStorage.getItem("mg-theme") || "system";
+  var tz = sessionStorage.getItem("mg-tz") || (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
+  var theme;
+  if (mode === "light") theme = "light";
+  else if (mode === "dark") theme = "dark";
+  else if (mode === "scheduled") {
+    var hour = new Date().getHours();
+    try { hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).format(new Date())); } catch (e) {}
+    theme = hour >= 7 && hour < 19 ? "light" : "dark";
+  } else {
+    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  root.dataset.theme = theme;
+  root.dataset.scheme = mode;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/api.css">
+</head>
+<body>
+<header class="ticket">
+  <div class="ticket__row">
+    <a class="brand" href="index.html">
+      <svg class="brand__logo" viewBox="0 0 72 72" aria-hidden="true">
+        <defs>
+          <mask id="brand-cut-api">
+            <rect width="72" height="72" fill="#fff"/>
+            <g fill="#000">
+              <path d="M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z"/>
+              <path d="M18 9 L22 12 L58 56 L54 59 Z"/>
+            </g>
+          </mask>
+        </defs>
+        <g mask="url(#brand-cut-api)">
+          <g style="mix-blend-mode:var(--blend)">
+            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="10" stroke-linecap="round" transform="translate(2.5 2.5)"/>
+            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="10" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+      <span class="brand__name">moonglob</span>
+      <span class="brand__issue">Proof № 03<br>reference</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Index</a>
+      <a href="guide.html">Guide</a>
+      <a class="is-active" href="api.html">API</a>
+      <a href="demo.html">Bench</a>
+      <a class="nav__gh" href="https://github.com/moonbitstack/moonglob">GitHub ↗</a>
+    </nav>
+    <button class="theme-btn" id="theme-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-drawer">
+      <span class="theme-btn__lamp" aria-hidden="true"></span>
+      <span id="theme-label">System</span>
+    </button>
+  </div>
+  <div class="theme-drawer" id="theme-drawer" role="dialog" aria-label="Colour scheme and time zone" hidden>
+    <div class="theme-drawer__head">Press sheet / colour proof</div>
+    <div class="theme-options" role="group" aria-label="Colour mode">
+      <button class="theme-opt" type="button" data-theme-mode="system">System</button>
+      <button class="theme-opt" type="button" data-theme-mode="light">Light</button>
+      <button class="theme-opt" type="button" data-theme-mode="dark">Dark</button>
+      <button class="theme-opt" type="button" data-theme-mode="scheduled">Scheduled</button>
+    </div>
+    <label class="theme-tz">Time zone for scheduled mode
+      <select id="theme-tz" aria-label="Time zone"></select>
+    </label>
+    <p class="theme-note">Scheduled prints light between 07:00 and 19:00 in the chosen zone, dark otherwise. Saved for this browsing session.</p>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow pine"><i></i>API reference · generated from interfaces</span>
+      <h1>Every <em>cut</em>,<br>indexed.</h1>
+    </div>
+    <p class="page-head__note">Built from each package's <code>pkg.generated.mbti</code> and the doc comments in its sources. Anchors are stable; every public type, method, value and function is listed once in the package that owns it.</p>
+  </div>
+  <div class="api-layout">
+    <nav class="api-nav" aria-label="API index">
+      <div class="api-nav__head">Index of cuts</div>
+<div class="api-nav__group"><b><a href="#moonglob-top" style="text-decoration:none;color:inherit">moonglob</a></b>
+<a href="#moonglob-glob-match">fn glob_match</a>
+<a href="#moonglob-jail-resolve">fn jail_resolve</a>
+<a href="#moonglob-join-path">fn join_path</a>
+<a href="#moonglob-normalize-path">fn normalize_path</a>
+<a href="#moonglob-reexports">re-exports</a>
+</div>
+<div class="api-nav__group"><b><a href="#path-top" style="text-decoration:none;color:inherit">path</a></b>
+<a href="#path-refused">Refused</a>
+<a href="#path-flavor">Flavor</a>
+<a href="#path-fspath">FsPath</a>
+<a class="api-nav__sub" href="#path-fspath-basename">basename</a>
+<a class="api-nav__sub" href="#path-fspath-ext">ext</a>
+<a class="api-nav__sub" href="#path-fspath-flavor">flavor</a>
+<a class="api-nav__sub" href="#path-fspath-has-trailing-sep">has_trailing_sep</a>
+<a class="api-nav__sub" href="#path-fspath-is-abs">is_abs</a>
+<a class="api-nav__sub" href="#path-fspath-join">join</a>
+<a class="api-nav__sub" href="#path-fspath-normalize">normalize</a>
+<a class="api-nav__sub" href="#path-fspath-parent">parent</a>
+<a class="api-nav__sub" href="#path-fspath-parse">parse</a>
+<a class="api-nav__sub" href="#path-fspath-relative-to">relative_to</a>
+<a class="api-nav__sub" href="#path-fspath-root">root</a>
+<a class="api-nav__sub" href="#path-fspath-segments">segments</a>
+<a class="api-nav__sub" href="#path-fspath-stem">stem</a>
+<a class="api-nav__sub" href="#path-fspath-to-native-string">to_native_string</a>
+<a class="api-nav__sub" href="#path-fspath-to-posix-string">to_posix_string</a>
+<a href="#path-root">Root</a>
+<a href="#path-jail-resolve">fn jail_resolve</a>
+<a href="#path-join-path">fn join_path</a>
+<a href="#path-normalize-path">fn normalize_path</a>
+</div>
+<div class="api-nav__group"><b><a href="#glob-top" style="text-decoration:none;color:inherit">glob</a></b>
+<a href="#glob-refused">Refused</a>
+<a href="#glob-glob">Glob</a>
+<a class="api-nav__sub" href="#glob-glob-compile">compile</a>
+<a class="api-nav__sub" href="#glob-glob-matches">matches</a>
+<a class="api-nav__sub" href="#glob-glob-pattern">pattern</a>
+<a class="api-nav__sub" href="#glob-glob-regex-source">regex_source</a>
+<a href="#glob-globset">GlobSet</a>
+<a class="api-nav__sub" href="#glob-globset-compile">compile</a>
+<a class="api-nav__sub" href="#glob-globset-length">length</a>
+<a class="api-nav__sub" href="#glob-globset-matches">matches</a>
+<a class="api-nav__sub" href="#glob-globset-matching-indices">matching_indices</a>
+<a href="#glob-options">Options</a>
+<a class="api-nav__sub" href="#glob-options-default">default</a>
+<a href="#glob-glob-match">fn glob_match</a>
+</div>
+<div class="api-nav__group"><b><a href="#ignore-top" style="text-decoration:none;color:inherit">ignore</a></b>
+<a href="#ignore-decision">Decision</a>
+<a href="#ignore-ignorematcher">IgnoreMatcher</a>
+<a class="api-nav__sub" href="#ignore-ignorematcher-add-lines">add_lines</a>
+<a class="api-nav__sub" href="#ignore-ignorematcher-decide">decide</a>
+<a class="api-nav__sub" href="#ignore-ignorematcher-empty">empty</a>
+<a class="api-nav__sub" href="#ignore-ignorematcher-is-ignored">is_ignored</a>
+<a class="api-nav__sub" href="#ignore-ignorematcher-parse">parse</a>
+<a class="api-nav__sub" href="#ignore-ignorematcher-rule-count">rule_count</a>
+</div>
+    </nav>
+    <div class="api-body">
+      <p class="api-intro">Packages are listed from the facade down to the leaf engines. The root package <code>moonbitstack/moonglob</code> re-exports everything; import <code>moonbitstack/moonglob/path</code>, <code>/glob</code> or <code>/ignore</code> directly when you want their error types in scope for pattern matching.</p>
+<section class="api-pkg" id="moonglob-top">
+<span class="api-pkg__path">moonbitstack/moonglob</span>
+<div class="api-pkg__head"><h2>moonglob</h2><span class="api-pkg__tag">facade · one import</span></div>
+<p class="api-pkg__intro">Zero-IO cross-platform path algebra, sandbox traversal guards, globs, and .gitignore evaluation built over POSIX.1-2017, POSIX fnmatch, and Git gitignore specs.</p>
+<div class="api-section-title">Functions</div>
+<div class="member" id="moonglob-glob-match" data-api-item="glob_match">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">glob_match</span></div>
+<pre class="sig"><code>pub fn glob_match(StringView, StringView, options? : @glob.Options) -&gt; Bool raise @glob.Refused</code></pre>
+<p class="doc">One-shot convenience match for <code>pattern</code> against <code>candidate</code>.</p>
+</div>
+<div class="member" id="moonglob-jail-resolve" data-api-item="jail_resolve">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">jail_resolve</span></div>
+<pre class="sig"><code>pub fn jail_resolve(StringView, StringView, flavor? : @path.Flavor) -&gt; String raise @path.Refused</code></pre>
+<p class="doc">Safely resolve <code>untrusted</code> inside <code>root</code> without allowing escape above the jail root, absolute override, NUL bytes, or Windows reserved device names.</p>
+</div>
+<div class="member" id="moonglob-join-path" data-api-item="join_path">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">join_path</span></div>
+<pre class="sig"><code>pub fn join_path(StringView, StringView, flavor? : @path.Flavor) -&gt; String raise @path.Refused</code></pre>
+<p class="doc">Join <code>base</code> and <code>child</code> and normalize the resulting path.</p>
+</div>
+<div class="member" id="moonglob-normalize-path" data-api-item="normalize_path">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">normalize_path</span></div>
+<pre class="sig"><code>pub fn normalize_path(StringView, flavor? : @path.Flavor) -&gt; String raise @path.Refused</code></pre>
+<p class="doc">Normalize a raw path string lexically under <code>flavor</code>.</p>
+</div>
+<div class="api-section-title">Re-exported</div>
+<p class="api-pkg__intro">Reachable through this package; each item is documented in the package it comes from.</p>
+<div class="member" id="moonglob-reexports" data-api-item="reexports"><ul class="using-lines"><li><pre class="sig"><code>pub using @ignore {type Decision}</code></pre></li><li><pre class="sig"><code>pub using @path {type Flavor}</code></pre></li><li><pre class="sig"><code>pub using @path {type FsPath}</code></pre></li><li><pre class="sig"><code>pub using @glob {type Glob}</code></pre></li><li><pre class="sig"><code>pub using @glob {type GlobSet}</code></pre></li><li><pre class="sig"><code>pub using @ignore {type IgnoreMatcher}</code></pre></li><li><pre class="sig"><code>pub using @glob {type Options}</code></pre></li><li><pre class="sig"><code>pub using @path {type Root}</code></pre></li></ul></div>
+</section>
+<section class="api-pkg" id="path-top">
+<span class="api-pkg__path">moonbitstack/moonglob/path</span>
+<div class="api-pkg__head"><h2>path</h2><span class="api-pkg__tag">POSIX.1-2017 · Win32</span></div>
+<p class="api-pkg__intro">Zero-IO cross-platform POSIX and Windows path normalization, joining, relative diff, and traversal-safe sandbox path resolution. Implements POSIX.1-2017 pathname resolution and Win32 file namespaces:</p>
+<div class="api-section-title">Errors</div>
+<article class="api-item" id="path-refused" data-api-item="Refused">
+<div class="api-item__head"><span class="kind kind--error">error</span><span class="api-item__name">Refused</span></div>
+<pre class="sig"><code>pub(all) suberror Refused {
+  NullByte(Int32)
+  SandboxEscape(String)
+  InvalidPath(String)
+}</code></pre>
+<p class="doc">Why a path operation was refused.</p>
+<dl class="fields"><dt><code>NullByte(Int32)</code></dt><dd>A NUL byte (`\u{0}`) appeared in path input at the reported code-unit index.</dd><dt><code>SandboxEscape(String)</code></dt><dd>Untrusted relative path attempted to escape or override the sandbox root.</dd><dt><code>InvalidPath(String)</code></dt><dd>Path syntax or root semantics are invalid.</dd></dl>
+<ul class="impl-list"><li>impl Show</li></ul>
+</article>
+<div class="api-section-title">Types</div>
+<article class="api-item" id="path-flavor" data-api-item="Flavor">
+<div class="api-item__head"><span class="kind kind--type">enum</span><span class="api-item__name">Flavor</span></div>
+<pre class="sig"><code>pub(all) enum Flavor {
+  Posix
+  Windows
+}</code></pre>
+<p class="doc">Path syntax and root rules to interpret.</p>
+<dl class="fields"><dt><code>Posix</code></dt><dd>POSIX slash-separated paths.</dd><dt><code>Windows</code></dt><dd>Win32 drive, UNC, and slash/backslash paths.</dd></dl>
+<ul class="impl-list"><li>impl Show</li></ul>
+</article>
+<article class="api-item" id="path-fspath" data-api-item="FsPath">
+<div class="api-item__head"><span class="kind kind--type">struct</span><span class="api-item__name">FsPath</span></div>
+<pre class="sig"><code>pub struct FsPath {
+  // private fields
+}</code></pre>
+<p class="doc">Immutable parsed path value with structural normalization and formatting.</p>
+<ul class="impl-list"><li>impl Show</li></ul>
+<div class="member" id="path-fspath-basename" data-api-item="FsPath::basename">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::basename</span></div>
+<pre class="sig"><code>pub fn FsPath::basename(Self) -&gt; String</code></pre>
+<p class="doc">Final path component, or empty string for a bare root.</p>
+</div>
+<div class="member" id="path-fspath-ext" data-api-item="FsPath::ext">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::ext</span></div>
+<pre class="sig"><code>pub fn FsPath::ext(Self) -&gt; String</code></pre>
+<p class="doc">Final extension excluding the leading <code>.</code>, or empty string when none exists.</p>
+</div>
+<div class="member" id="path-fspath-flavor" data-api-item="FsPath::flavor">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::flavor</span></div>
+<pre class="sig"><code>pub fn FsPath::flavor(Self) -&gt; Flavor</code></pre>
+<p class="doc">Path flavor.</p>
+</div>
+<div class="member" id="path-fspath-has-trailing-sep" data-api-item="FsPath::has_trailing_sep">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::has_trailing_sep</span></div>
+<pre class="sig"><code>pub fn FsPath::has_trailing_sep(Self) -&gt; Bool</code></pre>
+<p class="doc">Whether the original input terminated with a separator after segments.</p>
+</div>
+<div class="member" id="path-fspath-is-abs" data-api-item="FsPath::is_abs">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::is_abs</span></div>
+<pre class="sig"><code>pub fn FsPath::is_abs(Self) -&gt; Bool</code></pre>
+<p class="doc">Whether the path has an anchored root (<code>PosixRoot</code>, <code>Drive</code>, or <code>Unc</code>).</p>
+</div>
+<div class="member" id="path-fspath-join" data-api-item="FsPath::join">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::join</span></div>
+<pre class="sig"><code>pub fn FsPath::join(Self, Self) -&gt; Self</code></pre>
+<p class="doc">Join <code>other</code> onto <code>self</code>; an anchored <code>other</code> replaces <code>self</code>.</p>
+</div>
+<div class="member" id="path-fspath-normalize" data-api-item="FsPath::normalize">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::normalize</span></div>
+<pre class="sig"><code>pub fn FsPath::normalize(Self) -&gt; Self</code></pre>
+<p class="doc">Lexically collapse <code>.</code> and <code>..</code> segments while clamping anchored roots.</p>
+</div>
+<div class="member" id="path-fspath-parent" data-api-item="FsPath::parent">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::parent</span></div>
+<pre class="sig"><code>pub fn FsPath::parent(Self) -&gt; Self?</code></pre>
+<p class="doc">Return the parent directory if one exists above the current root.</p>
+</div>
+<div class="member" id="path-fspath-parse" data-api-item="FsPath::parse">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::parse</span></div>
+<pre class="sig"><code>pub fn FsPath::parse(StringView, flavor? : Flavor) -&gt; Self raise Refused</code></pre>
+<p class="doc">Parse a string slice into a structural <code>FsPath</code> under <code>flavor</code>.</p>
+</div>
+<div class="member" id="path-fspath-relative-to" data-api-item="FsPath::relative_to">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::relative_to</span></div>
+<pre class="sig"><code>pub fn FsPath::relative_to(Self, Self) -&gt; Self raise Refused</code></pre>
+<p class="doc">Compute a relative path leading from normalized <code>base</code> to normalized <code>self</code>.</p>
+</div>
+<div class="member" id="path-fspath-root" data-api-item="FsPath::root">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::root</span></div>
+<pre class="sig"><code>pub fn FsPath::root(Self) -&gt; Root</code></pre>
+<p class="doc">Path root kind.</p>
+</div>
+<div class="member" id="path-fspath-segments" data-api-item="FsPath::segments">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::segments</span></div>
+<pre class="sig"><code>pub fn FsPath::segments(Self) -&gt; ArrayView[String]</code></pre>
+<p class="doc">Immutable view of path segments.</p>
+</div>
+<div class="member" id="path-fspath-stem" data-api-item="FsPath::stem">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::stem</span></div>
+<pre class="sig"><code>pub fn FsPath::stem(Self) -&gt; String</code></pre>
+<p class="doc">Basename without its final extension (leading dot on hidden files stays intact).</p>
+</div>
+<div class="member" id="path-fspath-to-native-string" data-api-item="FsPath::to_native_string">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::to_native_string</span></div>
+<pre class="sig"><code>pub fn FsPath::to_native_string(Self) -&gt; String</code></pre>
+<p class="doc">Render the path using native separators for its flavor (<code>\</code> on <code>Windows</code>, <code>/</code> on <code>Posix</code>).</p>
+</div>
+<div class="member" id="path-fspath-to-posix-string" data-api-item="FsPath::to_posix_string">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::to_posix_string</span></div>
+<pre class="sig"><code>pub fn FsPath::to_posix_string(Self) -&gt; String</code></pre>
+<p class="doc">Render the path using <code>/</code> separators regardless of flavor.</p>
+</div>
+</article>
+<article class="api-item" id="path-root" data-api-item="Root">
+<div class="api-item__head"><span class="kind kind--type">enum</span><span class="api-item__name">Root</span></div>
+<pre class="sig"><code>pub(all) enum Root {
+  None
+  PosixRoot
+  Drive(Char)
+  Unc(server~ : String, share~ : String)
+}</code></pre>
+<p class="doc">Parsed anchor of a path.</p>
+<dl class="fields"><dt><code>None</code></dt><dd>Relative path with no leading anchor.</dd><dt><code>PosixRoot</code></dt><dd>Leading `/` (or drive-relative `\`).</dd><dt><code>Drive(Char)</code></dt><dd>Windows drive root such as `C:\`.</dd><dt><code>Unc(server~ : String, share~ : String)</code></dt><dd>Windows `\\server\share` root.</dd></dl>
+<ul class="impl-list"><li>impl Show</li></ul>
+</article>
+<div class="api-section-title">Functions</div>
+<div class="member" id="path-jail-resolve" data-api-item="jail_resolve">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">jail_resolve</span></div>
+<pre class="sig"><code>pub fn jail_resolve(StringView, StringView, flavor? : Flavor) -&gt; String raise Refused</code></pre>
+<p class="doc">Safely resolve <code>untrusted</code> inside <code>root</code> without allowing escape above the jail root, absolute override, NUL bytes, or Windows reserved device names.</p>
+</div>
+<div class="member" id="path-join-path" data-api-item="join_path">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">join_path</span></div>
+<pre class="sig"><code>pub fn join_path(StringView, StringView, flavor? : Flavor) -&gt; String raise Refused</code></pre>
+<p class="doc">Join <code>base</code> and <code>child</code> and normalize the resulting path.</p>
+</div>
+<div class="member" id="path-normalize-path" data-api-item="normalize_path">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">normalize_path</span></div>
+<pre class="sig"><code>pub fn normalize_path(StringView, flavor? : Flavor) -&gt; String raise Refused</code></pre>
+<p class="doc">Normalize a raw path string lexically under <code>flavor</code>.</p>
+</div>
+</section>
+<section class="api-pkg" id="glob-top">
+<span class="api-pkg__path">moonbitstack/moonglob/glob</span>
+<div class="api-pkg__head"><h2>glob</h2><span class="api-pkg__tag">fnmatch · globstar · braces</span></div>
+<p class="api-pkg__intro">Linear-time wildcard, character-class, brace alternation, and globstar matching built on finite-state regular expressions and Unicode full case folding. Implements POSIX.2 fnmatch / shell pathname expansion semantics:</p>
+<div class="api-section-title">Errors</div>
+<article class="api-item" id="glob-refused" data-api-item="Refused">
+<div class="api-item__head"><span class="kind kind--error">error</span><span class="api-item__name">Refused</span></div>
+<pre class="sig"><code>pub(all) suberror Refused {
+  UnclosedClass(Int32)
+  UnclosedAlternation(Int32)
+  InvalidRange(String)
+  EmptyPattern
+  InvalidRegex(String)
+}</code></pre>
+<p class="doc">Why a glob pattern failed to compile.</p>
+<dl class="fields"><dt><code>UnclosedClass(Int32)</code></dt><dd>Character class `[` lacked a closing `]`.</dd><dt><code>UnclosedAlternation(Int32)</code></dt><dd>Brace alternation `{` lacked a closing `}`.</dd><dt><code>InvalidRange(String)</code></dt><dd>Character range inside `[...]` had inverted endpoints.</dd><dt><code>EmptyPattern</code></dt><dd>An empty glob pattern cannot be compiled.</dd><dt><code>InvalidRegex(String)</code></dt><dd>Underlying finite-automaton compilation rejected the lowered pattern.</dd></dl>
+<ul class="impl-list"><li>impl Show</li></ul>
+</article>
+<div class="api-section-title">Types</div>
+<article class="api-item" id="glob-glob" data-api-item="Glob">
+<div class="api-item__head"><span class="kind kind--type">struct</span><span class="api-item__name">Glob</span></div>
+<pre class="sig"><code>pub struct Glob {
+  // private fields
+}</code></pre>
+<p class="doc">Compiled glob pattern backed by a linear-time <code>@moonregex.Pattern</code>.</p>
+<div class="member" id="glob-glob-compile" data-api-item="Glob::compile">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::compile</span></div>
+<pre class="sig"><code>pub fn Glob::compile(StringView, options? : Options) -&gt; Self raise Refused</code></pre>
+<p class="doc">Compile a glob pattern string with <code>options</code> into a <code>Glob</code> matcher.</p>
+</div>
+<div class="member" id="glob-glob-matches" data-api-item="Glob::matches">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::matches</span></div>
+<pre class="sig"><code>pub fn Glob::matches(Self, StringView) -&gt; Bool</code></pre>
+<p class="doc">Test whether <code>candidate</code> matches the compiled glob in full.</p>
+</div>
+<div class="member" id="glob-glob-pattern" data-api-item="Glob::pattern">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::pattern</span></div>
+<pre class="sig"><code>pub fn Glob::pattern(Self) -&gt; String</code></pre>
+<p class="doc">Original uncompiled glob pattern text.</p>
+</div>
+<div class="member" id="glob-glob-regex-source" data-api-item="Glob::regex_source">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::regex_source</span></div>
+<pre class="sig"><code>pub fn Glob::regex_source(Self) -&gt; String</code></pre>
+<p class="doc">Regular expression lowered from this glob pattern.</p>
+</div>
+</article>
+<article class="api-item" id="glob-globset" data-api-item="GlobSet">
+<div class="api-item__head"><span class="kind kind--type">struct</span><span class="api-item__name">GlobSet</span></div>
+<pre class="sig"><code>pub struct GlobSet {
+  // private fields
+}</code></pre>
+<p class="doc">Set of compiled globs matched independently over candidate paths.</p>
+<div class="member" id="glob-globset-compile" data-api-item="GlobSet::compile">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::compile</span></div>
+<pre class="sig"><code>pub fn GlobSet::compile(ArrayView[String], options? : Options) -&gt; Self raise Refused</code></pre>
+<p class="doc">Compile multiple patterns into a batch <code>GlobSet</code>.</p>
+</div>
+<div class="member" id="glob-globset-length" data-api-item="GlobSet::length">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::length</span></div>
+<pre class="sig"><code>pub fn GlobSet::length(Self) -&gt; Int32</code></pre>
+<p class="doc">Number of patterns inside the set.</p>
+</div>
+<div class="member" id="glob-globset-matches" data-api-item="GlobSet::matches">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::matches</span></div>
+<pre class="sig"><code>pub fn GlobSet::matches(Self, StringView) -&gt; Bool</code></pre>
+<p class="doc">Whether any pattern in the set matches <code>candidate</code>.</p>
+</div>
+<div class="member" id="glob-globset-matching-indices" data-api-item="GlobSet::matching_indices">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::matching_indices</span></div>
+<pre class="sig"><code>pub fn GlobSet::matching_indices(Self, StringView) -&gt; Array[Int32]</code></pre>
+<p class="doc">Return sorted indices of every pattern in the set matching <code>candidate</code>.</p>
+</div>
+</article>
+<article class="api-item" id="glob-options" data-api-item="Options">
+<div class="api-item__head"><span class="kind kind--type">struct</span><span class="api-item__name">Options</span></div>
+<pre class="sig"><code>pub(all) struct Options {
+  case_insensitive : Bool
+  dot : Bool
+  literal_separator : Bool
+}</code></pre>
+<p class="doc">Matching behavior flags for glob compilation.</p>
+<dl class="fields"><dt><code>case_insensitive : Bool</code></dt><dd>Fold pattern and candidate with Unicode case folding.</dd><dt><code>dot : Bool</code></dt><dd>Allow wildcards to match a leading &#x27;.&#x27; in a segment.</dd><dt><code>literal_separator : Bool</code></dt><dd>Keep &#x27;*&#x27; and &#x27;?&#x27; from crossing &#x27;/&#x27;.</dd></dl>
+<div class="member" id="glob-options-default" data-api-item="Options::default">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Options::default</span></div>
+<pre class="sig"><code>pub fn Options::default() -&gt; Self</code></pre>
+<p class="doc">Standard strict shell glob options: case-sensitive, hidden <code>.</code> files protected, <code>/</code> explicit.</p>
+</div>
+</article>
+<div class="api-section-title">Functions</div>
+<div class="member" id="glob-glob-match" data-api-item="glob_match">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">glob_match</span></div>
+<pre class="sig"><code>pub fn glob_match(StringView, StringView, options? : Options) -&gt; Bool raise Refused</code></pre>
+<p class="doc">One-shot convenience match for <code>pattern</code> against <code>candidate</code>.</p>
+</div>
+</section>
+<section class="api-pkg" id="ignore-top">
+<span class="api-pkg__path">moonbitstack/moonglob/ignore</span>
+<div class="api-pkg__head"><h2>ignore</h2><span class="api-pkg__tag">gitignore · .moonignore</span></div>
+<p class="api-pkg__intro">Git .gitignore and .moonignore pattern parsing, negation precedence, directory-only filtering, and parent-directory exclusion evaluation. Implements the gitignore pattern specification:</p>
+<div class="api-section-title">Types</div>
+<article class="api-item" id="ignore-decision" data-api-item="Decision">
+<div class="api-item__head"><span class="kind kind--type">struct</span><span class="api-item__name">Decision</span></div>
+<pre class="sig"><code>pub(all) struct Decision {
+  ignored : Bool
+  matched_line : Int32?
+  negated : Bool
+}</code></pre>
+<p class="doc">Outcome of evaluating a path against an <code>IgnoreMatcher</code>.</p>
+<dl class="fields"><dt><code>ignored : Bool</code></dt><dd>Whether the path is excluded by the active rules.</dd><dt><code>matched_line : Int32?</code></dt><dd>1-based source line of the last matching rule, or None.</dd><dt><code>negated : Bool</code></dt><dd>Whether that last matching rule was a negation (`!`).</dd></dl>
+<ul class="impl-list"><li>impl Show</li></ul>
+</article>
+<article class="api-item" id="ignore-ignorematcher" data-api-item="IgnoreMatcher">
+<div class="api-item__head"><span class="kind kind--type">struct</span><span class="api-item__name">IgnoreMatcher</span></div>
+<pre class="sig"><code>pub struct IgnoreMatcher {
+  // private fields
+}</code></pre>
+<p class="doc">Ordered <code>.gitignore</code> / <code>.moonignore</code> rule evaluator with last-match-wins and parent-directory exclusion semantics.</p>
+<div class="member" id="ignore-ignorematcher-add-lines" data-api-item="IgnoreMatcher::add_lines">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::add_lines</span></div>
+<pre class="sig"><code>pub fn IgnoreMatcher::add_lines(Self, StringView) -&gt; Unit raise @glob.Refused</code></pre>
+<p class="doc">Append rules parsed from additional <code>.gitignore</code> lines.</p>
+</div>
+<div class="member" id="ignore-ignorematcher-decide" data-api-item="IgnoreMatcher::decide">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::decide</span></div>
+<pre class="sig"><code>pub fn IgnoreMatcher::decide(Self, StringView, is_dir? : Bool) -&gt; Decision</code></pre>
+<p class="doc">Decide whether <code>path</code> (directory when <code>is_dir=true</code>) is ignored, checking ancestor directories first so un-ignoring a nested path cannot bypass an ignored parent.</p>
+</div>
+<div class="member" id="ignore-ignorematcher-empty" data-api-item="IgnoreMatcher::empty">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::empty</span></div>
+<pre class="sig"><code>pub fn IgnoreMatcher::empty(case_insensitive? : Bool) -&gt; Self</code></pre>
+<p class="doc">Construct an empty <code>IgnoreMatcher</code>.</p>
+</div>
+<div class="member" id="ignore-ignorematcher-is-ignored" data-api-item="IgnoreMatcher::is_ignored">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::is_ignored</span></div>
+<pre class="sig"><code>pub fn IgnoreMatcher::is_ignored(Self, StringView, is_dir? : Bool) -&gt; Bool</code></pre>
+<p class="doc">Convenience boolean check returning <code>self.decide(path, is_dir~).ignored</code>.</p>
+</div>
+<div class="member" id="ignore-ignorematcher-parse" data-api-item="IgnoreMatcher::parse">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::parse</span></div>
+<pre class="sig"><code>pub fn IgnoreMatcher::parse(StringView, case_insensitive? : Bool) -&gt; Self raise @glob.Refused</code></pre>
+<p class="doc">Parse <code>.gitignore</code>-formatted rules from <code>text</code>.</p>
+</div>
+<div class="member" id="ignore-ignorematcher-rule-count" data-api-item="IgnoreMatcher::rule_count">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::rule_count</span></div>
+<pre class="sig"><code>pub fn IgnoreMatcher::rule_count(Self) -&gt; Int32</code></pre>
+<p class="doc">Number of active compiled rules stored in this matcher.</p>
+</div>
+</article>
+</section>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <span class="colophon__mark">
+    <svg viewBox="0 0 72 72" aria-hidden="true">
+      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-linecap="round" transform="translate(2 2)"/>
+    </svg>
+    moonglob — API reference · Apache-2.0
+  </span>
+  <span class="colophon__links">
+    <a href="index.html">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="demo.html">Bench</a>
+    <a href="https://github.com/moonbitstack/moonglob">github.com/moonbitstack/moonglob ↗</a>
+  </span>
+</footer>
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

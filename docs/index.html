@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonglob — zero-I/O path algebra, sandbox guards, globs and ignore rules</title>
+<meta name="description" content="Normalize POSIX and Windows paths in memory, fence untrusted traversal with jail_resolve, compile wildcards and globstars with Glob and GlobSet, and layer .gitignore rules with IgnoreMatcher.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='72' height='72' fill='%23fff'/%3E%3Cpath d='M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z' fill='%23000'/%3E%3Cpath d='M18 9 L22 12 L58 56 L54 59 Z' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ffd400' stroke-width='10' stroke-linecap='round' transform='translate(2.5 2.5)'/%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ff3d95' stroke-width='10' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+<script>
+(function () {
+  var root = document.documentElement;
+  var mode = sessionStorage.getItem("mg-theme") || "system";
+  var tz = sessionStorage.getItem("mg-tz") || (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
+  var theme;
+  if (mode === "light") theme = "light";
+  else if (mode === "dark") theme = "dark";
+  else if (mode === "scheduled") {
+    var hour = new Date().getHours();
+    try { hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).format(new Date())); } catch (e) {}
+    theme = hour >= 7 && hour < 19 ? "light" : "dark";
+  } else {
+    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  root.dataset.theme = theme;
+  root.dataset.scheme = mode;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+  gap: clamp(20px, 3.6vw, 48px);
+  align-items: center;
+  padding: clamp(26px, 4vw, 52px) 0 clamp(24px, 3.4vw, 38px);
+}
+.hero__kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: clamp(16px, 2.4vw, 30px); }
+.hero__stamp { font-family: var(--mono); font-size: 9px; letter-spacing: .09em; color: var(--ink-soft); border-bottom: 1.5px dashed var(--ink); padding-bottom: 3px; }
+.hero h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(60px, 10.4vw, 146px);
+  line-height: .8;
+  letter-spacing: -.055em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+  position: relative;
+}
+.hero h1 .row { display: block; }
+.hero h1 .line-1 { color: var(--ink); text-shadow: .032em .028em 0 var(--pink); }
+.hero h1 .line-2 { color: var(--pine); text-shadow: .032em .028em 0 var(--yellow); margin-left: clamp(0px, 2.6vw, 38px); }
+.hero__serif { font-size: clamp(23px, 2.9vw, 39px); line-height: 1.04; margin: 0 0 14px; max-width: 23ch; }
+.hero__serif span { background: var(--yellow); color: var(--on-accent); padding: 0 .12em; }
+.hero__lede { max-width: 48ch; color: var(--ink-soft); font-size: clamp(15.5px, 1.35vw, 17.5px); margin-bottom: 22px; }
+.hero__install { display: grid; gap: 12px; }
+.install {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid var(--ink);
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-family: var(--mono);
+  font-size: 12px;
+  max-width: 470px;
+  box-shadow: 5px 5px 0 var(--yellow);
+}
+.install__prompt { padding: 10px 0 10px 12px; color: var(--code-kw); font-weight: 700; }
+.install code { background: none; padding: 10px 10px 10px 7px; font-size: inherit; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.install__copy {
+  appearance: none;
+  border: none;
+  border-left: 2px solid var(--code-fg);
+  background: var(--pink);
+  color: var(--on-accent);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  padding: 0 12px;
+  cursor: pointer;
+  flex: none;
+}
+.install__copy:hover { background: var(--yellow); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.hero__art {
+  position: relative;
+  border: 2px solid var(--ink);
+  background: var(--paper-hi);
+  box-shadow: 10px 10px 0 var(--ink);
+  padding: 9px;
+  transform: rotate(1.1deg);
+  min-width: 0;
+}
+.hero__artcap {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 0 2px 8px;
+  color: var(--ink-soft);
+}
+.hero__art svg { display: block; width: 100%; height: auto; border: 1.5px solid var(--ink); }
+.sticker {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 7px;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  white-space: nowrap;
+  z-index: 2;
+}
+.sticker--a { left: -4px; top: 44%; background: var(--yellow); color: var(--on-accent); transform: rotate(-4deg); }
+.sticker--b { right: -6px; bottom: 34px; background: var(--pink); color: var(--on-accent); transform: rotate(3.5deg); }
+.sticker--c { left: 12px; bottom: 12px; background: var(--paper-hi); color: var(--ink); transform: rotate(-1.5deg); }
+.art-stamp {
+  position: absolute;
+  right: 14px;
+  top: 46px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .06em;
+  color: var(--on-accent);
+  border: 2px solid var(--ink);
+  background: var(--yellow);
+  padding: 4px 6px;
+  transform: rotate(5deg);
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+/* shared section heads */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 26px;
+  margin-bottom: 14px;
+}
+.section-head h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(30px, 4.4vw, 58px);
+  line-height: .86;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  margin: 8px 0 0;
+}
+.section-head p { max-width: 40ch; color: var(--ink-soft); font-size: 14px; margin: 0; }
+
+.quick { padding: 10px 0 clamp(34px, 5vw, 64px); }
+.quick__desk { max-width: 1120px; }
+.under-desk { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; color: var(--ink-soft); }
+.under-desk a { color: var(--ink); font-weight: 700; }
+
+.band { margin: 0 calc(50% - 50vw); }
+
+/* four cuts */
+.cuts { padding: clamp(38px, 5.5vw, 72px) 0 clamp(20px, 3vw, 34px); }
+.cut {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1.15fr) minmax(0, .95fr);
+  gap: 12px 26px;
+  padding: 20px 0 22px;
+  border-top: 2px solid var(--ink);
+  align-items: start;
+  transition: background .15s ease;
+}
+.cut:last-of-type { border-bottom: 2px solid var(--ink); }
+.cut:hover { background: color-mix(in srgb, var(--paper-hi) 74%, transparent); }
+.cut__no {
+  font-family: var(--display);
+  font-size: clamp(44px, 5.4vw, 78px);
+  line-height: .78;
+  letter-spacing: -.05em;
+  color: var(--pink);
+}
+.cut:nth-of-type(2) .cut__no { color: var(--blue); }
+.cut:nth-of-type(3) .cut__no { color: var(--yellow); -webkit-text-stroke: 1.5px var(--ink); }
+.cut:nth-of-type(4) .cut__no { color: var(--pine); }
+.cut__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 5px; }
+.cut__title h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: .92;
+  letter-spacing: -.03em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.cut__spec {
+  font-family: var(--mono);
+  font-size: 8px;
+  border: 1.5px solid var(--ink);
+  padding: 2px 5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.cut p { margin: 0; color: var(--ink-soft); max-width: 54ch; font-size: 14.5px; }
+.cut__api {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.cut__api span {
+  display: inline-block;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-hi);
+  padding: 2px 6px;
+  margin: 0 4px 5px 0;
+  font-size: 10px;
+}
+.cut__api small { display: block; font-size: 9.5px; color: var(--ink-soft); margin-top: 4px; letter-spacing: .02em; }
+
+/* proof spread */
+.proof-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: clamp(22px, 4vw, 54px);
+  align-items: center;
+  padding: clamp(30px, 4.5vw, 60px) 0;
+}
+.proof-spread h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(32px, 4.4vw, 60px);
+  line-height: .86;
+  letter-spacing: -.04em;
+  text-transform: uppercase;
+  margin: 12px 0 14px;
+}
+.proof-spread h2 em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -.01em;
+  color: var(--pine);
+}
+.proof-spread p { color: var(--ink-soft); max-width: 46ch; }
+.proof-stack { position: relative; display: grid; gap: 14px; }
+.proof-stack .proof-box:nth-child(2) { transform: rotate(-.5deg); }
+.proof-stack .out-box { transform: rotate(.4deg); }
+.proof-stack .tag-note {
+  position: absolute;
+  right: -6px;
+  top: -12px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  background: var(--yellow);
+  color: var(--on-accent);
+  border: 1.5px solid var(--ink);
+  padding: 4px 6px;
+  transform: rotate(3deg);
+  z-index: 2;
+}
+
+/* figures */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  margin: 14px 0 0;
+}
+.fig { background: var(--paper-hi); padding: 16px 14px 14px; }
+.fig b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(36px, 4.4vw, 62px);
+  line-height: .82;
+  letter-spacing: -.04em;
+}
+.fig:nth-child(1) b { color: var(--pink); }
+.fig:nth-child(2) b { color: var(--pine); }
+.fig:nth-child(3) b { color: var(--blue); }
+.fig:nth-child(4) b { color: var(--yellow); -webkit-text-stroke: 1px var(--ink); }
+.fig span { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-top: 7px; line-height: 1.5; }
+
+/* trail */
+.trail { padding: clamp(34px, 5vw, 64px) 0 6px; }
+.trail__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.trail__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  background: var(--paper-hi);
+  padding: 16px;
+  box-shadow: 4px 4px 0 var(--ink);
+  min-width: 0;
+}
+.trail__card:hover { background: var(--yellow); color: var(--on-accent); transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.trail__card b { font-family: var(--display); font-weight: 400; font-size: clamp(22px, 2.4vw, 30px); line-height: .95; letter-spacing: -.02em; text-transform: uppercase; }
+.trail__card span { font-family: var(--mono); font-size: 10px; line-height: 1.55; letter-spacing: .02em; }
+.trail__card i { font-style: normal; font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; margin-top: auto; padding-top: 8px; }
+
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero__art { max-width: 600px; transform: rotate(.6deg); }
+  .proof-spread { grid-template-columns: minmax(0, 1fr); }
+  .trail__grid { grid-template-columns: minmax(0, 1fr); }
+  .cut { grid-template-columns: 86px minmax(0, 1fr); }
+  .cut__api { grid-column: 2; }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .hero h1 { font-size: clamp(58px, 21vw, 96px); }
+  .sticker--b { right: 4px; bottom: 70px; }
+  .sticker--a { left: 6px; }
+  .cut { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 12px; }
+  .cut__no { font-size: 42px; }
+  .install { font-size: 10.5px; }
+  .figures { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<header class="ticket">
+  <div class="ticket__row">
+    <a class="brand" href="index.html">
+      <svg class="brand__logo" viewBox="0 0 72 72" aria-hidden="true">
+        <defs>
+          <mask id="brand-cut-home">
+            <rect width="72" height="72" fill="#fff"/>
+            <g fill="#000">
+              <path d="M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z"/>
+              <path d="M18 9 L22 12 L58 56 L54 59 Z"/>
+            </g>
+          </mask>
+        </defs>
+        <g mask="url(#brand-cut-home)">
+          <g style="mix-blend-mode:var(--blend)">
+            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="10" stroke-linecap="round" transform="translate(2.5 2.5)"/>
+            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="10" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+      <span class="brand__name">moonglob</span>
+      <span class="brand__issue">Proof № 01<br>zero-I/O</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="is-active" href="index.html">Index</a>
+      <a href="guide.html">Guide</a>
+      <a href="api.html">API</a>
+      <a href="demo.html">Bench</a>
+      <a class="nav__gh" href="https://github.com/moonbitstack/moonglob">GitHub ↗</a>
+    </nav>
+    <button class="theme-btn" id="theme-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-drawer">
+      <span class="theme-btn__lamp" aria-hidden="true"></span>
+      <span id="theme-label">System</span>
+    </button>
+  </div>
+  <div class="theme-drawer" id="theme-drawer" role="dialog" aria-label="Colour scheme and time zone" hidden>
+    <div class="theme-drawer__head">Press sheet / colour proof</div>
+    <div class="theme-options" role="group" aria-label="Colour mode">
+      <button class="theme-opt" type="button" data-theme-mode="system">System</button>
+      <button class="theme-opt" type="button" data-theme-mode="light">Light</button>
+      <button class="theme-opt" type="button" data-theme-mode="dark">Dark</button>
+      <button class="theme-opt" type="button" data-theme-mode="scheduled">Scheduled</button>
+    </div>
+    <label class="theme-tz">Time zone for scheduled mode
+      <select id="theme-tz" aria-label="Time zone"></select>
+    </label>
+    <p class="theme-note">Scheduled prints light between 07:00 and 19:00 in the chosen zone, dark otherwise. Saved for this browsing session.</p>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div class="hero__copy">
+      <div class="hero__kicker">
+        <span class="eyebrow"><i></i>Overprint No. 01 · path · glob · ignore</span>
+        <span class="hero__stamp">zero system I/O · 4 backends</span>
+      </div>
+      <h1>
+        <span class="row line-1">Slash</span>
+        <span class="row line-2">Forest</span>
+      </h1>
+      <p class="hero__serif serif-it">a field kit for wild paths — <span>fold them, fence them, match them.</span></p>
+      <p class="hero__lede">Lexical path algebra for POSIX and Windows, a sandbox resolver that refuses every escape, wildcards and globstars compiled to finite automata, and layered <code>.gitignore</code> rules. Pure functions over strings — no disk, no ambient state.</p>
+      <div class="hero__install">
+        <div class="install">
+          <span class="install__prompt" aria-hidden="true">$</span>
+          <code>moon add moonbitstack/moonglob</code>
+          <button class="install__copy" type="button" data-copy="moon add moonbitstack/moonglob">Copy</button>
+        </div>
+        <div class="hero__actions">
+          <a class="btn btn--yellow" href="demo.html">Open the bench →</a>
+          <a class="btn btn--ghost" href="guide.html">Read the guide</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__art">
+      <div class="hero__artcap"><span>Plate 01 — Slash Forest</span><span>pink · pine · sun yellow</span></div>
+      <svg viewBox="0 0 560 470" role="img" aria-label="Risograph print of a pine forest built from slash strokes, with a dotted glob trail running through and a sandbox fence stopping an escape route.">
+        <defs>
+          <pattern id="dots-pink" width="11" height="11" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="1.7" fill="var(--pink)"/>
+          </pattern>
+          <pattern id="dots-pine" width="9" height="9" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.1" fill="var(--pine)"/>
+          </pattern>
+          <g id="pine">
+            <path d="M0 0 L17 32 L8 32 L25 63 L13 63 L35 99 L-35 99 L-13 63 L-25 63 L-8 32 L-17 32 Z" fill="currentColor"/>
+            <rect x="-4" y="99" width="8" height="23" fill="currentColor"/>
+            <g stroke="var(--paper-hi)" stroke-width="2.4" stroke-linecap="round" opacity=".8">
+              <path d="M-14 44 L6 30 M-17 55 L10 37 M-19 80 L18 55 M-14 92 L22 66"/>
+            </g>
+          </g>
+        </defs>
+        <rect width="560" height="470" fill="var(--paper-hi)"/>
+        <rect x="0" y="0" width="250" height="150" fill="url(#dots-pink)" opacity=".55"/>
+        <rect x="330" y="320" width="230" height="150" fill="url(#dots-pine)" opacity=".48"/>
+        <g style="mix-blend-mode:var(--blend)">
+          <circle cx="430" cy="126" r="98" fill="var(--pink)"/>
+          <circle cx="402" cy="146" r="82" fill="var(--yellow)"/>
+          <path d="M330 14 L372 8 L350 104 L306 110 Z" fill="var(--pink)" opacity=".85"/>
+        </g>
+        <text x="14" y="34" font-family="Space Mono, monospace" font-size="10" fill="var(--ink)" letter-spacing="1.5">JAIL ROOT /srv/repo</text>
+        <path d="M12 122 L428 122 L428 438 L12 438 Z" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="9 7"/>
+        <text x="20" y="144" font-family="Space Mono, monospace" font-size="8.5" fill="var(--ink-soft)" letter-spacing="1.2">SECTION A — WILD INPUTS</text>
+
+        <g style="color:var(--pine)" opacity=".92">
+          <use href="#pine" transform="translate(120 216) scale(.62)"/>
+          <use href="#pine" transform="translate(214 204) scale(.5)"/>
+          <use href="#pine" transform="translate(318 224) scale(.56)"/>
+        </g>
+        <g style="color:var(--blue)" opacity=".75">
+          <use href="#pine" transform="translate(162 232) scale(.46)"/>
+          <use href="#pine" transform="translate(276 236) scale(.44)"/>
+        </g>
+        <g style="color:var(--pine)">
+          <use href="#pine" transform="translate(72 292) scale(.96)"/>
+          <use href="#pine" transform="translate(372 300) scale(.86)"/>
+        </g>
+        <g style="color:var(--blue)" opacity=".7">
+          <use href="#pine" transform="translate(248 258) scale(.74)"/>
+        </g>
+        <g style="color:var(--pine)">
+          <use href="#pine" transform="translate(160 310) scale(1.04)"/>
+          <use href="#pine" transform="translate(304 322) scale(.9)"/>
+        </g>
+
+        <path d="M22 422 C 118 402 110 352 190 346 C 268 340 240 296 322 292 C 398 288 412 240 494 252" fill="none" stroke="var(--ink)" stroke-width="15" stroke-linecap="round"/>
+        <path d="M22 422 C 118 402 110 352 190 346 C 268 340 240 296 322 292 C 398 288 412 240 494 252" fill="none" stroke="var(--yellow)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M22 422 C 118 402 110 352 190 346 C 268 340 240 296 322 292 C 398 288 412 240 494 252" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="2 11" stroke-linecap="round"/>
+
+        <g font-family="Space Mono, monospace" font-size="10" font-weight="700" fill="var(--on-accent)">
+          <rect x="52" y="368" width="58" height="20" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.5"/>
+          <text x="60" y="382">src/</text>
+          <rect x="236" y="268" width="76" height="20" fill="var(--pink)" stroke="var(--ink)" stroke-width="1.5"/>
+          <text x="244" y="282">**/*.mbt</text>
+          <rect x="426" y="224" width="46" height="20" fill="var(--paper-hi)" stroke="var(--ink)" stroke-width="1.5"/>
+          <text x="434" y="238">lib</text>
+        </g>
+
+        <g stroke="var(--ink)" stroke-width="3">
+          <path d="M436 302 L436 392 M470 296 L470 398 M504 304 L504 390 M538 310 L538 384"/>
+          <path d="M424 326 H552 M424 366 H552"/>
+        </g>
+        <g fill="var(--yellow)" stroke="var(--ink)" stroke-width="2">
+          <rect x="432" y="296" width="8" height="12"/>
+          <rect x="466" y="290" width="8" height="12"/>
+          <rect x="500" y="298" width="8" height="12"/>
+          <rect x="534" y="304" width="8" height="12"/>
+        </g>
+        <rect x="444" y="338" width="96" height="22" fill="var(--ink)"/>
+        <text x="452" y="353" font-family="Space Mono, monospace" font-size="9" fill="var(--paper)" letter-spacing="1">jail_resolve</text>
+
+        <path d="M334 206 C 382 190 404 212 446 236" fill="none" stroke="var(--pink)" stroke-width="3" stroke-dasharray="7 5"/>
+        <path d="M430 224 L452 238 L430 250" fill="none" stroke="var(--pink)" stroke-width="3"/>
+        <g stroke="var(--pink)" stroke-width="3.5" stroke-linecap="round">
+          <path d="M470 216 L492 238 M492 216 L470 238"/>
+        </g>
+        <text x="404" y="198" font-family="Space Mono, monospace" font-size="10" font-weight="700" fill="var(--pink)">../ REFUSED</text>
+
+        <text x="18" y="454" font-family="Space Mono, monospace" font-size="9" fill="var(--ink-soft)">path → segments → fold → fence → match</text>
+        <g stroke="var(--ink)" stroke-width="1">
+          <path d="M16 460 H44 M30 452 V468 M544 460 H516 M530 452 V468"/>
+        </g>
+      </svg>
+      <span class="sticker sticker--a">**/*.mbt</span>
+      <span class="sticker sticker--b">!keep.tmp</span>
+      <span class="art-stamp">escape<br>refused</span>
+    </div>
+  </section>
+
+  <section class="quick" id="press">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow blue"><i></i>Proof desk · live engine</span>
+        <h2>Test the press.</h2>
+      </div>
+      <p>Each answer below is computed in your browser by <code>moonglob</code> compiled to JavaScript from the repository's browser example — no hand-written stand-in logic.</p>
+    </div>
+    <div class="desk quick__desk">
+      <div class="tabs" role="tablist" aria-label="Quick proof modes">
+        <button class="tab is-active" data-mode="jail" role="tab" aria-selected="true" type="button"><i></i>Plate A — Sandbox</button>
+        <button class="tab" data-mode="glob" role="tab" aria-selected="false" type="button"><i></i>Plate B — GlobSet</button>
+        <button class="tab" data-mode="ignore" role="tab" aria-selected="false" type="button"><i></i>Plate C — Ignore</button>
+      </div>
+
+      <div class="pane is-active" data-panel="jail">
+        <div class="pane__in">
+          <div class="g2">
+            <label class="field">
+              <span>Jail root <b>anchor</b></span>
+              <input id="q-jail-root" type="text" value="/srv/repo" spellcheck="false" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Flavor</span>
+              <select id="q-jail-flavor">
+                <option value="posix">POSIX</option>
+                <option value="windows">Windows</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Untrusted path <b>relative only</b></span>
+            <input id="q-jail-path" type="text" value="src/./lib/../main.mbt" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="chips">
+            <button class="chip" type="button" data-jroot="/srv/repo" data-jpath="src/./lib/../main.mbt" data-jflavor="posix">clean fold</button>
+            <button class="chip" type="button" data-jroot="/srv/repo" data-jpath="../../etc/passwd" data-jflavor="posix">escape via ..</button>
+            <button class="chip" type="button" data-jroot="/srv/repo" data-jpath="/etc/passwd" data-jflavor="posix">absolute override</button>
+            <button class="chip" type="button" data-jroot="C:\srv\repo" data-jpath="assets\logo.png" data-jflavor="windows">Windows drive</button>
+            <button class="chip" type="button" data-jroot="C:\jail" data-jpath="CON" data-jflavor="windows">device name</button>
+          </div>
+        </div>
+        <div class="pane__out">
+          <p class="verdict" id="q-jail-verdict">ADMITTED</p>
+          <div class="mono-out" id="q-jail-result">/srv/repo/src/main.mbt</div>
+          <p class="out-note" id="q-jail-detail">normalised lexically inside the jail</p>
+          <dl class="kv">
+            <dt>root</dt><dd id="q-jail-root-kind">posix</dd>
+            <dt>segments</dt><dd id="q-jail-segments">src · main.mbt</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="pane" data-panel="glob">
+        <div class="pane__in">
+          <label class="field">
+            <span>GlobSet patterns <b>one per line</b></span>
+            <textarea id="q-glob-patterns" spellcheck="false">src/**/*.mbt
+tests/*.mbt
+docs/{guide,api}.html</textarea>
+          </label>
+          <label class="field">
+            <span>Candidate path</span>
+            <input id="q-glob-candidate" type="text" value="src/glob/glob_test.mbt" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="check-row">
+            <label class="check"><input id="q-glob-dot" type="checkbox"> match leading dot</label>
+            <label class="check"><input id="q-glob-ci" type="checkbox"> case insensitive</label>
+          </div>
+        </div>
+        <div class="pane__out">
+          <p class="verdict" id="q-glob-verdict">MATCH</p>
+          <div class="mono-out" id="q-glob-result">1 of 3 patterns</div>
+          <p class="out-note" id="q-glob-note">indices [0]</p>
+        </div>
+      </div>
+
+      <div class="pane" data-panel="ignore">
+        <div class="pane__in">
+          <label class="field">
+            <span>Rules <b>.gitignore syntax</b></span>
+            <textarea id="q-ignore-rules" spellcheck="false"># build artefacts
+target/
+*.tmp
+!keep.tmp
+build/
+!build/important.txt</textarea>
+          </label>
+          <label class="field">
+            <span>Candidate path</span>
+            <input id="q-ignore-candidate" type="text" value="build/important.txt" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="check-row">
+            <label class="check"><input id="q-ignore-dir" type="checkbox"> candidate is a directory</label>
+          </div>
+        </div>
+        <div class="pane__out">
+          <p class="verdict is-bad" id="q-ignore-verdict">IGNORED</p>
+          <div class="mono-out" id="q-ignore-result">ignored = true · line 5</div>
+          <p class="out-note" id="q-ignore-note">matched rule: build/ · negated = false</p>
+        </div>
+      </div>
+    </div>
+    <p class="under-desk mono">Need the full instrument? <a href="demo.html">Open the four-station bench →</a> &nbsp;·&nbsp; <a href="guide.html">Read the field guide →</a></p>
+  </section>
+</main>
+
+<div class="band" aria-hidden="true">
+  <div class="band__track">
+    <span>PATH <b>/</b> <em>fold</em></span><span>GLOB <u>**/*</u> <em>match</em></span><span>IGNORE <b>!</b> <em>negate</em></span><span>JAIL <u>..</u> <em>refuse</em></span><span>PATH <b>/</b> <em>fold</em></span><span>GLOB <u>**/*</u> <em>match</em></span><span>IGNORE <b>!</b> <em>negate</em></span><span>JAIL <u>..</u> <em>refuse</em></span><span>PATH <b>/</b> <em>fold</em></span><span>GLOB <u>**/*</u> <em>match</em></span><span>IGNORE <b>!</b> <em>negate</em></span><span>JAIL <u>..</u> <em>refuse</em></span><span>PATH <b>/</b> <em>fold</em></span><span>GLOB <u>**/*</u> <em>match</em></span><span>IGNORE <b>!</b> <em>negate</em></span><span>JAIL <u>..</u> <em>refuse</em></span>
+  </div>
+</div>
+
+<main class="page">
+  <section class="cuts" id="cuts">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow pine"><i></i>Four cuts · one facade</span>
+        <h2>What grows here.</h2>
+      </div>
+      <p>Each package is a pure function family with its own spec. Import one facade and all four are in reach.</p>
+    </div>
+
+    <article class="cut">
+      <div class="cut__no" aria-hidden="true">01</div>
+      <div>
+        <div class="cut__title"><h3>path</h3><span class="cut__spec">POSIX.1-2017 · Win32 namespaces</span></div>
+        <p>Parse POSIX and Windows paths into a root and segments. Fold <code>.</code> and <code>..</code>, join, diff, and resolve untrusted input inside a sandbox without ever letting depth drop below the root.</p>
+      </div>
+      <div class="cut__api">
+        <span>FsPath</span><span>Flavor</span><span>Root</span><span>normalize_path</span><span>join_path</span><span>jail_resolve</span>
+        <small>needs: nothing — zero imports, zero I/O</small>
+      </div>
+    </article>
+
+    <article class="cut">
+      <div class="cut__no" aria-hidden="true">02</div>
+      <div>
+        <div class="cut__title"><h3>glob</h3><span class="cut__spec">POSIX fnmatch · globstar · braces</span></div>
+        <p>Compile <code>*</code>, <code>?</code>, <code>[a-z]</code>, <code>**</code> and <code>{a,b}</code> into finite automata that match in linear time. Test a whole set of patterns against a path in one pass and get every hit back.</p>
+      </div>
+      <div class="cut__api">
+        <span>Glob</span><span>GlobSet</span><span>Options</span><span>glob_match</span>
+        <small>built on moonregex automata and moonucd case folding</small>
+      </div>
+    </article>
+
+    <article class="cut">
+      <div class="cut__no" aria-hidden="true">03</div>
+      <div>
+        <div class="cut__title"><h3>ignore</h3><span class="cut__spec">.gitignore · .moonignore</span></div>
+        <p>Layer ignore rules with last-match-wins, negation, anchored leading slashes, trailing-slash directory rules and ancestor exclusion that cannot be bypassed by a later re-include.</p>
+      </div>
+      <div class="cut__api">
+        <span>IgnoreMatcher</span><span>Decision</span>
+        <small>reuses the compiled Glob engine per rule</small>
+      </div>
+    </article>
+
+    <article class="cut">
+      <div class="cut__no" aria-hidden="true">04</div>
+      <div>
+        <div class="cut__title"><h3>moonglob</h3><span class="cut__spec">facade · pub using</span></div>
+        <p>One root import re-exports the full surface. Everything is available from <code>@moonglob</code>; reach for <code>@path</code>, <code>@glob</code> or <code>@ignore</code> when you want to match on their error types directly.</p>
+      </div>
+      <div class="cut__api">
+        <span>pub using @path</span><span>pub using @glob</span><span>pub using @ignore</span>
+        <small>compiles to wasm, wasm-gc, js and native</small>
+      </div>
+    </article>
+  </section>
+
+  <section class="proof-spread" id="proof">
+    <div>
+      <span class="eyebrow yellow"><i></i>Specimen proof · verified code</span>
+      <h2>Fold the path.<br><em>Fence the root.</em><br>Catch the wild.</h2>
+      <p>Every block on this site compiles. These two run the same logic you just tried in the proof desk: a lexical fold inside a jail, then a batch glob and a layered ignore decision.</p>
+      <p><a class="btn" href="guide.html">Walk the full guide →</a></p>
+    </div>
+    <div class="proof-stack">
+      <span class="tag-note">compiles as written</span>
+      <div class="proof-box">
+        <div class="proof-box__bar"><span>Proof 01 / path</span><span>jail_resolve</span></div>
+<pre data-lang="mbt"><code><span class="c-kw">let</span> safe = @moonglob.jail_resolve(
+  <span class="c-str">"/srv/repo"</span>, <span class="c-str">"src/./lib/../main.mbt"</span>,
+)
+assert_eq(safe, <span class="c-str">"/srv/repo/src/main.mbt"</span>)</code></pre>
+      </div>
+      <div class="proof-box">
+        <div class="proof-box__bar"><span>Proof 02 / glob + ignore</span><span>GlobSet · IgnoreMatcher</span></div>
+<pre data-lang="mbt"><code><span class="c-kw">let</span> set = @moonglob.GlobSet::compile([
+  <span class="c-str">"src/**/*.mbt"</span>, <span class="c-str">"tests/*.mbt"</span>,
+])
+assert_true(set.matches(<span class="c-str">"src/glob/glob_test.mbt"</span>))
+
+<span class="c-kw">let</span> rules = @moonglob.IgnoreMatcher::parse(
+  <span class="c-str">"build/\n!build/important.txt\n*.tmp"</span>,
+)
+assert_true(rules.is_ignored(<span class="c-str">"build/important.txt"</span>))</code></pre>
+      </div>
+      <div class="out-box"><b>out:</b> "/srv/repo/src/main.mbt" · GlobSet hit [0] · build/important.txt ignored = true (ancestor build/ wins)</div>
+    </div>
+  </section>
+
+  <section class="figures" aria-label="Library facts">
+    <div class="fig"><b>03</b><span>packages — path, glob, ignore — behind one facade</span></div>
+    <div class="fig"><b>04</b><span>production targets: wasm, wasm-gc, js, native</span></div>
+    <div class="fig"><b>0</b><span>disk calls, sockets, clocks or global state</span></div>
+    <div class="fig"><b>100%</b><span>lexical — every result is a pure function of its strings</span></div>
+  </section>
+
+  <section class="trail" aria-label="Next steps">
+    <span class="eyebrow"><i></i>Follow the trail</span>
+    <div class="trail__grid">
+      <a class="trail__card" href="guide.html">
+        <b>Field guide</b>
+        <span>Seven progressive stops: install, FsPath, sandbox, globs, ignore layers, errors, facade.</span>
+        <i>Open guide →</i>
+      </a>
+      <a class="trail__card" href="api.html">
+        <b>API reference</b>
+        <span>Every public type, function, method, variant and error across all four packages.</span>
+        <i>Open reference →</i>
+      </a>
+      <a class="trail__card" href="demo.html">
+        <b>Wilderness bench</b>
+        <span>Four live stations: path inspector, sandbox gate, glob sieve and ignore layers.</span>
+        <i>Open bench →</i>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <span class="colophon__mark">
+    <svg viewBox="0 0 72 72" aria-hidden="true">
+      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-linecap="round" transform="translate(2 2)"/>
+    </svg>
+    moonglob — slash forest edition · Apache-2.0
+  </span>
+  <span class="colophon__links">
+    <a href="index.html">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="demo.html">Bench</a>
+    <a href="https://github.com/moonbitstack/moonglob">github.com/moonbitstack/moonglob ↗</a>
+  </span>
+</footer>
+
+<script type="module" src="assets/site.js"></script>
+<script type="module">
+import { resolveJail, probeGlobSet, probeGlob, probeIgnore, failure, ruleLines } from "./assets/engine-ui.js";
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => {
+      t.classList.remove("is-active");
+      t.setAttribute("aria-selected", "false");
+    });
+    tab.classList.add("is-active");
+    tab.setAttribute("aria-selected", "true");
+    document.querySelectorAll(".pane").forEach(p => p.classList.toggle("is-active", p.dataset.panel === tab.dataset.mode));
+  });
+});
+
+const jRoot = document.getElementById("q-jail-root");
+const jPath = document.getElementById("q-jail-path");
+const jFlavor = document.getElementById("q-jail-flavor");
+let jailToken = 0;
+async function runJail() {
+  const token = ++jailToken;
+  try {
+    const res = await resolveJail(jRoot.value, jPath.value, jFlavor.value);
+    if (token !== jailToken) return;
+    const result = document.getElementById("q-jail-result");
+    const verdict = document.getElementById("q-jail-verdict");
+    if (res.ok) {
+      result.textContent = res.resolved;
+      result.classList.remove("is-bad");
+      verdict.textContent = "ADMITTED";
+      verdict.classList.remove("is-bad");
+      const info = res.inspect || {};
+      document.getElementById("q-jail-root-kind").textContent = info.root ? info.root.kind : "—";
+      document.getElementById("q-jail-segments").textContent = info.segments ? info.segments.join(" · ") : "—";
+      document.getElementById("q-jail-detail").textContent = "normalised lexically inside the jail";
+    } else {
+      result.textContent = failure(res);
+      result.classList.add("is-bad");
+      verdict.textContent = "REFUSED";
+      verdict.classList.add("is-bad");
+      document.getElementById("q-jail-root-kind").textContent = "—";
+      document.getElementById("q-jail-segments").textContent = "—";
+      document.getElementById("q-jail-detail").textContent = res.detail || "refused";
+    }
+  } catch (err) {
+    document.getElementById("q-jail-result").textContent = "engine bundle missing — build src/examples/browser";
+  }
+}
+[jRoot, jPath, jFlavor].forEach(el => {
+  el.addEventListener("input", runJail);
+  el.addEventListener("change", runJail);
+});
+document.querySelectorAll(".chip[data-jroot]").forEach(chip => {
+  chip.addEventListener("click", () => {
+    jRoot.value = chip.dataset.jroot;
+    jPath.value = chip.dataset.jpath;
+    jFlavor.value = chip.dataset.jflavor;
+    runJail();
+  });
+});
+runJail();
+
+const gPatterns = document.getElementById("q-glob-patterns");
+const gCandidate = document.getElementById("q-glob-candidate");
+const gDot = document.getElementById("q-glob-dot");
+const gCi = document.getElementById("q-glob-ci");
+let globToken = 0;
+async function runGlob() {
+  const token = ++globToken;
+  try {
+    const opts = { dot: gDot.checked, caseInsensitive: gCi.checked, literalSeparator: true };
+    const res = await probeGlobSet(gPatterns.value, gCandidate.value, opts);
+    if (token !== globToken) return;
+    const verdict = document.getElementById("q-glob-verdict");
+    const result = document.getElementById("q-glob-result");
+    const note = document.getElementById("q-glob-note");
+    if (!res.ok) {
+      verdict.textContent = "REFUSED";
+      verdict.classList.add("is-bad");
+      result.textContent = failure(res);
+      result.classList.add("is-bad");
+      return;
+    }
+    verdict.textContent = res.matched ? "MATCH" : "NO MATCH";
+    verdict.classList.toggle("is-bad", !res.matched);
+    result.classList.remove("is-bad");
+    result.textContent = res.indices.length + " of " + res.length + " patterns";
+    const lines = ruleLines(gPatterns.value).filter(l => l.trim() !== "");
+    const probe = lines.length ? await probeGlob(lines[0].trim(), gCandidate.value, opts) : { ok: true, regex: "—" };
+    if (token !== globToken) return;
+    note.textContent = "indices [" + res.indices.join(", ") + "] · lowered: " + (probe.ok ? probe.regex : "—");
+  } catch (err) {
+    document.getElementById("q-glob-result").textContent = "engine bundle missing — build src/examples/browser";
+  }
+}
+[gPatterns, gCandidate, gDot, gCi].forEach(el => {
+  el.addEventListener("input", runGlob);
+  el.addEventListener("change", runGlob);
+});
+runGlob();
+
+const iRules = document.getElementById("q-ignore-rules");
+const iCandidate = document.getElementById("q-ignore-candidate");
+const iDir = document.getElementById("q-ignore-dir");
+let ignoreToken = 0;
+async function runIgnore() {
+  const token = ++ignoreToken;
+  try {
+    const res = await probeIgnore(iRules.value, iCandidate.value, { isDir: iDir.checked, caseInsensitive: false });
+    if (token !== ignoreToken) return;
+    const verdict = document.getElementById("q-ignore-verdict");
+    const result = document.getElementById("q-ignore-result");
+    const note = document.getElementById("q-ignore-note");
+    if (!res.ok) {
+      verdict.textContent = "REFUSED";
+      verdict.classList.add("is-bad");
+      result.textContent = failure(res);
+      result.classList.add("is-bad");
+      note.textContent = "";
+      return;
+    }
+    result.classList.remove("is-bad");
+    result.textContent = "ignored = " + res.ignored + (res.matched_line === null ? "" : " · line " + res.matched_line);
+    verdict.textContent = res.ignored ? "IGNORED" : "TRACKED";
+    verdict.classList.toggle("is-bad", res.ignored);
+    const lines = ruleLines(iRules.value);
+    const source = res.matched_line === null ? "no rule matched" : (lines[res.matched_line - 1] || "").trim();
+    note.textContent = "matched rule: " + source + " · negated = " + res.negated + " · rules = " + res.rule_count;
+  } catch (err) {
+    document.getElementById("q-ignore-result").textContent = "engine bundle missing — build src/examples/browser";
+  }
+}
+[iRules, iCandidate, iDir].forEach(el => {
+  el.addEventListener("input", runIgnore);
+  el.addEventListener("change", runIgnore);
+});
+runIgnore();
+</script>
+</body>
+</html>

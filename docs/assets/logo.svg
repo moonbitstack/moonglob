@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-label="moonglob">
+  <style>
+    .pink { stroke: #ff3d95; }
+    .yellow { stroke: #ffd400; }
+    .blend { mix-blend-mode: multiply; }
+    @media (prefers-color-scheme: dark) {
+      .pink { stroke: #ff6ab5; }
+      .yellow { stroke: #ffe04a; }
+      .blend { mix-blend-mode: screen; }
+    }
+  </style>
+  <defs>
+    <mask id="moonglob-star-cut">
+      <rect width="72" height="72" fill="#fff"/>
+      <g fill="#000">
+        <path d="M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z"/>
+        <path d="M18 9 L22 12 L58 56 L54 59 Z"/>
+      </g>
+    </mask>
+  </defs>
+  <g mask="url(#moonglob-star-cut)">
+    <g class="blend">
+      <path class="yellow" d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke-width="10" stroke-linecap="round" transform="translate(2.5 2.5)"/>
+      <path class="pink" d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

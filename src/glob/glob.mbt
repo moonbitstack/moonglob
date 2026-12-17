@@ -28,9 +28,9 @@ pub impl Show for Refused with fn output(self, logger) {
 /// Matching behavior flags for glob compilation.
 #derive(Eq, Debug)
 pub(all) struct Options {
-  case_insensitive : Bool
-  dot : Bool
-  literal_separator : Bool
+  case_insensitive : Bool // Fold pattern and candidate with Unicode case folding.
+  dot : Bool // Allow wildcards to match a leading '.' in a segment.
+  literal_separator : Bool // Keep '*' and '?' from crossing '/'.
 }
 
 ///|

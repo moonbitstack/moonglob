@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench — moonglob</title>
+<meta name="description" content="Four live stations running the compiled moonglob engine in your browser: path inspector, sandbox gate, glob sieve and ignore layers.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='72' height='72' fill='%23fff'/%3E%3Cpath d='M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z' fill='%23000'/%3E%3Cpath d='M18 9 L22 12 L58 56 L54 59 Z' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ffd400' stroke-width='10' stroke-linecap='round' transform='translate(2.5 2.5)'/%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ff3d95' stroke-width='10' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+<script>
+(function () {
+  var root = document.documentElement;
+  var mode = sessionStorage.getItem("mg-theme") || "system";
+  var tz = sessionStorage.getItem("mg-tz") || (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
+  var theme;
+  if (mode === "light") theme = "light";
+  else if (mode === "dark") theme = "dark";
+  else if (mode === "scheduled") {
+    var hour = new Date().getHours();
+    try { hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).format(new Date())); } catch (e) {}
+    theme = hour >= 7 && hour < 19 ? "light" : "dark";
+  } else {
+    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  root.dataset.theme = theme;
+  root.dataset.scheme = mode;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.page-head {
+  padding: clamp(28px, 4.4vw, 58px) 0 20px;
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 30px;
+}
+.page-head h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(50px, 8.6vw, 118px);
+  line-height: .8;
+  letter-spacing: -.05em;
+  text-transform: uppercase;
+  margin: 10px 0 0;
+}
+.page-head h1 em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -.01em;
+  color: var(--pine);
+}
+.page-head__note { max-width: 38ch; color: var(--ink-soft); font-size: 14.5px; margin: 0; }
+.bench-wrap { padding: 20px 0 clamp(34px, 5vw, 62px); }
+.bench-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-bottom: 12px;
+}
+.bench-intro p { margin: 0; max-width: 64ch; color: var(--ink-soft); font-size: 13.5px; }
+.bench { max-width: 1160px; }
+.bench .tab { padding: 11px 13px; }
+.seg-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.seg {
+  font-family: var(--mono);
+  font-size: 10px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-hi);
+  padding: 3px 7px;
+  display: inline-block;
+}
+.seg:first-child { background: var(--yellow); color: var(--on-accent); }
+.subproof { border-top: 1.5px dashed var(--ink); padding-top: 11px; display: grid; gap: 8px; }
+.subproof h3 {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.regex-out {
+  margin: 0;
+  padding: 8px 9px;
+  border: 1.5px solid var(--ink);
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+  min-height: 34px;
+}
+.file-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-top: 2px; }
+.file-head span { font-family: var(--mono); font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.file-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.file-btn {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--paper-hi);
+  border: 1.5px solid var(--ink);
+  padding: 5px 6px;
+  cursor: pointer;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.file-btn:hover { background: var(--yellow); color: var(--on-accent); }
+.file-btn.is-hit { background: color-mix(in srgb, var(--pink) 22%, var(--paper-hi)); }
+.file-btn.is-active { box-shadow: inset 0 0 0 1.5px var(--ink); background: var(--yellow); color: var(--on-accent); }
+.file-dot { width: 8px; height: 8px; border: 1.5px solid var(--ink); display: block; flex: none; background: transparent; }
+.file-btn.is-hit .file-dot { background: var(--pink); }
+.file-name { min-width: 0; overflow-wrap: anywhere; }
+.file-count { font-family: var(--mono); font-size: 8.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.rule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 236px;
+  overflow-y: auto;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-hi);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.45;
+}
+.rule-list li {
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px dotted var(--rule);
+  overflow-wrap: anywhere;
+}
+.rule-list li:last-child { border-bottom: none; }
+.rule-list li .rn { color: var(--ink-soft); flex: none; width: 2em; }
+.rule-list li.hit { background: color-mix(in srgb, var(--yellow) 55%, transparent); font-weight: 700; }
+.rule-list li.skip { opacity: .55; }
+.station-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-top: 12px; }
+.station-foot p { margin: 0; font-family: var(--mono); font-size: 9px; line-height: 1.55; color: var(--ink-soft); max-width: 72ch; }
+.engine-alert { margin-bottom: 12px; }
+.engine-alert[hidden] { display: none; }
+@media (max-width: 640px) {
+  .file-grid { grid-template-columns: minmax(0, 1fr); }
+  .bench .tab { padding: 10px 10px; font-size: 9px; }
+}
+</style>
+</head>
+<body>
+<header class="ticket">
+  <div class="ticket__row">
+    <a class="brand" href="index.html">
+      <svg class="brand__logo" viewBox="0 0 72 72" aria-hidden="true">
+        <defs>
+          <mask id="brand-cut-demo">
+            <rect width="72" height="72" fill="#fff"/>
+            <g fill="#000">
+              <path d="M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z"/>
+              <path d="M18 9 L22 12 L58 56 L54 59 Z"/>
+            </g>
+          </mask>
+        </defs>
+        <g mask="url(#brand-cut-demo)">
+          <g style="mix-blend-mode:var(--blend)">
+            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="10" stroke-linecap="round" transform="translate(2.5 2.5)"/>
+            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="10" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+      <span class="brand__name">moonglob</span>
+      <span class="brand__issue">Proof № 04<br>wild bench</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Index</a>
+      <a href="guide.html">Guide</a>
+      <a href="api.html">API</a>
+      <a class="is-active" href="demo.html">Bench</a>
+      <a class="nav__gh" href="https://github.com/moonbitstack/moonglob">GitHub ↗</a>
+    </nav>
+    <button class="theme-btn" id="theme-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-drawer">
+      <span class="theme-btn__lamp" aria-hidden="true"></span>
+      <span id="theme-label">System</span>
+    </button>
+  </div>
+  <div class="theme-drawer" id="theme-drawer" role="dialog" aria-label="Colour scheme and time zone" hidden>
+    <div class="theme-drawer__head">Press sheet / colour proof</div>
+    <div class="theme-options" role="group" aria-label="Colour mode">
+      <button class="theme-opt" type="button" data-theme-mode="system">System</button>
+      <button class="theme-opt" type="button" data-theme-mode="light">Light</button>
+      <button class="theme-opt" type="button" data-theme-mode="dark">Dark</button>
+      <button class="theme-opt" type="button" data-theme-mode="scheduled">Scheduled</button>
+    </div>
+    <label class="theme-tz">Time zone for scheduled mode
+      <select id="theme-tz" aria-label="Time zone"></select>
+    </label>
+    <p class="theme-note">Scheduled prints light between 07:00 and 19:00 in the chosen zone, dark otherwise. Saved for this browsing session.</p>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow yellow"><i></i>Interactive bench · four stations</span>
+      <h1>Wilderness<br><em>bench.</em></h1>
+    </div>
+    <p class="page-head__note">Every station calls the real library compiled to JavaScript from <code>src/examples/browser</code>. Edit any field and the verdict is recomputed by the engine.</p>
+  </div>
+
+  <section class="bench-wrap">
+    <div class="bench-intro">
+      <span class="eyebrow blue"><i></i>Engine live · no hand-written logic</span>
+      <p>Switch stations below; all controls are styled like the press: inputs are typewritten slips, results are stamped proofs.</p>
+    </div>
+    <div class="noscript engine-alert" id="engine-alert" hidden>
+      The engine bundle is missing. Build it with <code>moon build --target js --release src/examples/browser</code> and copy the output to <code>docs/engine/moonglob.js</code>.
+    </div>
+
+    <div class="desk bench" id="bench">
+      <div class="tabs" role="tablist" aria-label="Bench stations">
+        <button class="tab is-active" data-mode="inspect" role="tab" aria-selected="true" type="button"><i></i>Station 1 — Path inspector</button>
+        <button class="tab" data-mode="jail" role="tab" aria-selected="false" type="button"><i></i>Station 2 — Sandbox gate</button>
+        <button class="tab" data-mode="glob" role="tab" aria-selected="false" type="button"><i></i>Station 3 — Glob sieve</button>
+        <button class="tab" data-mode="ignore" role="tab" aria-selected="false" type="button"><i></i>Station 4 — Ignore layers</button>
+      </div>
+
+      <!-- Station 1: Path inspector -->
+      <div class="pane is-active" data-panel="inspect">
+        <div class="pane__in">
+          <div class="g2">
+            <label class="field">
+              <span>Raw path <b>lexical</b></span>
+              <input id="d-inspect-raw" type="text" value="/var/log/./app/../app/app.log" spellcheck="false" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Flavor</span>
+              <select id="d-inspect-flavor">
+                <option value="posix">POSIX</option>
+                <option value="windows">Windows</option>
+              </select>
+            </label>
+          </div>
+          <div class="chips">
+            <button class="chip" type="button" data-iraw="/var/log/./app/../app/app.log" data-iflav="posix">POSIX fold</button>
+            <button class="chip" type="button" data-iraw="../../../escape/./x.txt" data-iflav="posix">unclamped ..</button>
+            <button class="chip" type="button" data-iraw="c:/proj/sub/../src\main.mbt" data-iflav="windows">Windows mixed</button>
+            <button class="chip" type="button" data-iraw="\\?\UNC\fileserver\share\dir\file.txt" data-iflav="windows">UNC extended</button>
+            <button class="chip" type="button" data-iraw="/home/user/.bashrc" data-iflav="posix">hidden file</button>
+          </div>
+          <div class="subproof">
+            <h3>Relative diff — relative_to</h3>
+            <div class="g2">
+              <label class="field">
+                <span>Base path</span>
+                <input id="d-relative-base" type="text" value="/var/lib" spellcheck="false" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>Target path</span>
+                <input id="d-relative-target" type="text" value="/var/log/app/app.log" spellcheck="false" autocomplete="off">
+              </label>
+            </div>
+            <div class="mono-out" id="d-relative-out" style="min-height:34px;padding:7px 9px">../log/app/app.log</div>
+          </div>
+        </div>
+        <div class="pane__out">
+          <p class="out-note" id="d-inspect-meta">NORMALIZED · POSIX</p>
+          <div class="mono-out" id="d-inspect-normalized" style="font-size:14px">/var/log/app/app.log</div>
+          <dl class="kv">
+            <dt>root</dt><dd id="d-inspect-root">posix (anchored)</dd>
+            <dt>segments</dt><dd><ul class="seg-row" id="d-inspect-segments"><li class="seg">var</li><li class="seg">log</li><li class="seg">app</li><li class="seg">app.log</li></ul></dd>
+            <dt>parent</dt><dd id="d-inspect-parent">/var/log/app</dd>
+            <dt>basename</dt><dd id="d-inspect-basename">app.log</dd>
+            <dt>stem</dt><dd id="d-inspect-stem">app</dd>
+            <dt>ext</dt><dd id="d-inspect-ext">log</dd>
+            <dt>trailing sep</dt><dd id="d-inspect-trailing">false</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Station 2: Sandbox gate -->
+      <div class="pane" data-panel="jail">
+        <div class="pane__in">
+          <div class="g2">
+            <label class="field">
+              <span>Jail root <b>anchor</b></span>
+              <input id="d-jail-root" type="text" value="/srv/repo" spellcheck="false" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Flavor</span>
+              <select id="d-jail-flavor">
+                <option value="posix">POSIX</option>
+                <option value="windows">Windows</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Untrusted path <b>must stay relative</b></span>
+            <input id="d-jail-path" type="text" value="src/./lib/../main.mbt" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="chips">
+            <button class="chip" type="button" data-jroot="/srv/repo" data-jpath="src/./lib/../main.mbt" data-jflavor="posix">clean fold</button>
+            <button class="chip" type="button" data-jroot="/srv/repo" data-jpath="a/../../etc/passwd" data-jflavor="posix">intermediate escape</button>
+            <button class="chip" type="button" data-jroot="/srv/repo" data-jpath="../../etc/passwd" data-jflavor="posix">plain escape</button>
+            <button class="chip" type="button" data-jroot="/srv/repo" data-jpath="/etc/passwd" data-jflavor="posix">absolute override</button>
+            <button class="chip" type="button" data-jroot="C:\srv\repo" data-jpath="assets\logo.png" data-jflavor="windows">Windows drive</button>
+            <button class="chip" type="button" data-jroot="C:\jail" data-jpath="CON" data-jflavor="windows">reserved CON</button>
+            <button class="chip" type="button" data-jroot="C:\jail" data-jpath="dir/file. " data-jflavor="windows">trailing dot</button>
+          </div>
+        </div>
+        <div class="pane__out">
+          <p class="verdict" id="d-jail-verdict">ADMITTED</p>
+          <div class="mono-out" id="d-jail-result">/srv/repo/src/main.mbt</div>
+          <p class="out-note" id="d-jail-detail">normalised lexically inside the jail</p>
+          <dl class="kv">
+            <dt>root</dt><dd id="d-jail-root-kind">posix (anchored)</dd>
+            <dt>segments</dt><dd id="d-jail-segments">src · main.mbt</dd>
+            <dt>refusal</dt><dd id="d-jail-code">none</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Station 3: Glob sieve -->
+      <div class="pane" data-panel="glob">
+        <div class="pane__in">
+          <label class="field">
+            <span>GlobSet patterns <b>one per line</b></span>
+            <textarea id="d-glob-patterns" spellcheck="false">src/**/*.mbt
+tests/*.mbt
+docs/{guide,api}.html</textarea>
+          </label>
+          <label class="field">
+            <span>Candidate path</span>
+            <input id="d-glob-candidate" type="text" value="src/glob/glob_test.mbt" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="check-row">
+            <label class="check"><input id="d-glob-dot" type="checkbox"> match leading dot</label>
+            <label class="check"><input id="d-glob-ci" type="checkbox"> case insensitive</label>
+          </div>
+          <div class="file-head">
+            <span>Virtual tree — click to probe</span>
+            <span class="file-count" id="d-glob-count">hits</span>
+          </div>
+          <div class="file-grid" id="d-glob-files">
+            <button class="file-btn" type="button" data-path="src/lib.mbt"><i class="file-dot"></i><span class="file-name">src/lib.mbt</span></button>
+            <button class="file-btn" type="button" data-path="src/path/path.mbt"><i class="file-dot"></i><span class="file-name">src/path/path.mbt</span></button>
+            <button class="file-btn" type="button" data-path="src/glob/glob_test.mbt"><i class="file-dot"></i><span class="file-name">src/glob/glob_test.mbt</span></button>
+            <button class="file-btn" type="button" data-path="src/.hidden/secret.mbt"><i class="file-dot"></i><span class="file-name">src/.hidden/secret.mbt</span></button>
+            <button class="file-btn" type="button" data-path="tests/fixtures/a.mbt"><i class="file-dot"></i><span class="file-name">tests/fixtures/a.mbt</span></button>
+            <button class="file-btn" type="button" data-path="tests/fixtures/.dot.mbt"><i class="file-dot"></i><span class="file-name">tests/fixtures/.dot.mbt</span></button>
+            <button class="file-btn" type="button" data-path="docs/guide.html"><i class="file-dot"></i><span class="file-name">docs/guide.html</span></button>
+            <button class="file-btn" type="button" data-path="docs/api.html"><i class="file-dot"></i><span class="file-name">docs/api.html</span></button>
+            <button class="file-btn" type="button" data-path="docs/index.html"><i class="file-dot"></i><span class="file-name">docs/index.html</span></button>
+            <button class="file-btn" type="button" data-path="README.md"><i class="file-dot"></i><span class="file-name">README.md</span></button>
+            <button class="file-btn" type="button" data-path="build/keep.txt"><i class="file-dot"></i><span class="file-name">build/keep.txt</span></button>
+            <button class="file-btn" type="button" data-path="src/README.md"><i class="file-dot"></i><span class="file-name">src/README.md</span></button>
+          </div>
+        </div>
+        <div class="pane__out">
+          <p class="verdict" id="d-glob-verdict">MATCH</p>
+          <div class="mono-out" id="d-glob-result">1 of 3 patterns</div>
+          <p class="out-note" id="d-glob-note">indices [0]</p>
+          <p class="out-note" style="margin:0">Lowered finite automaton (first pattern)</p>
+          <pre class="regex-out" id="d-glob-regex">src/(?:[^./][^/]*/)*[^./][^/]*\.mbt</pre>
+        </div>
+      </div>
+
+      <!-- Station 4: Ignore layers -->
+      <div class="pane" data-panel="ignore">
+        <div class="pane__in">
+          <label class="field">
+            <span>Ignore rules <b>.gitignore syntax</b></span>
+            <textarea id="d-ignore-rules" spellcheck="false"># build artefacts
+*.log
+!audit.log
+build/
+!build/important.txt
+/dist</textarea>
+          </label>
+          <label class="field">
+            <span>Candidate path</span>
+            <input id="d-ignore-candidate" type="text" value="build/important.txt" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="check-row">
+            <label class="check"><input id="d-ignore-dir" type="checkbox"> candidate is a directory</label>
+            <label class="check"><input id="d-ignore-ci" type="checkbox"> case insensitive</label>
+          </div>
+          <div class="chips">
+            <button class="chip" type="button" data-icand="build/important.txt" data-idir="0">build/important.txt</button>
+            <button class="chip" type="button" data-icand="build/debug" data-idir="0">build/debug</button>
+            <button class="chip" type="button" data-icand="audit.log" data-idir="0">audit.log</button>
+            <button class="chip" type="button" data-icand="run.log" data-idir="0">run.log</button>
+            <button class="chip" type="button" data-icand="dist/app.js" data-idir="0">dist/app.js</button>
+            <button class="chip" type="button" data-icand="src/audit.log" data-idir="0">src/audit.log</button>
+            <button class="chip" type="button" data-icand="build" data-idir="1">build/ (dir)</button>
+            <button class="chip" type="button" data-icand="build" data-idir="0">build (file)</button>
+          </div>
+        </div>
+        <div class="pane__out">
+          <p class="verdict is-bad" id="d-ignore-verdict">IGNORED</p>
+          <div class="mono-out" id="d-ignore-result">ignored = true · line 4</div>
+          <dl class="kv">
+            <dt>matched line</dt><dd id="d-ignore-line">4 — build/</dd>
+            <dt>negated</dt><dd id="d-ignore-negated">false</dd>
+            <dt>rule count</dt><dd id="d-ignore-count">4</dd>
+          </dl>
+          <div class="file-head">
+            <span>Rule tape — highlight follows decide()</span>
+          </div>
+          <ol class="rule-list" id="d-ignore-rules-list"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="station-foot">
+      <p>All four stations share one compiled bundle: <code>docs/engine/moonglob.js</code>, built from the MoonBit package in <code>src/examples/browser</code> during the docs workflow. Nothing on this page re-implements matching or path folding in JavaScript.</p>
+      <a class="btn btn--ghost" href="guide.html">Read how each call works →</a>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <span class="colophon__mark">
+    <svg viewBox="0 0 72 72" aria-hidden="true">
+      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-linecap="round" transform="translate(2 2)"/>
+    </svg>
+    moonglob — wilderness bench · Apache-2.0
+  </span>
+  <span class="colophon__links">
+    <a href="index.html">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="api.html">API</a>
+    <a href="demo.html">Bench</a>
+    <a href="https://github.com/moonbitstack/moonglob">github.com/moonbitstack/moonglob ↗</a>
+  </span>
+</footer>
+
+<script type="module" src="assets/site.js"></script>
+<script type="module">
+import {
+  inspectPath, resolveJail, probeGlob, probeGlobSet, probeIgnore, relativePath,
+  failure, ruleLines, loadEngine,
+} from "./assets/engine-ui.js";
+
+const alertBox = document.getElementById("engine-alert");
+loadEngine().catch(() => { alertBox.hidden = false; });
+
+// tabs
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => {
+      t.classList.remove("is-active");
+      t.setAttribute("aria-selected", "false");
+    });
+    tab.classList.add("is-active");
+    tab.setAttribute("aria-selected", "true");
+    document.querySelectorAll(".pane").forEach(p => p.classList.toggle("is-active", p.dataset.panel === tab.dataset.mode));
+  });
+});
+
+function rootLabel(root) {
+  if (!root) return "—";
+  if (root.kind === "none") return "none (relative)";
+  if (root.kind === "posix") return "posix (anchored)";
+  return root.kind + " " + root.label;
+}
+
+/* ---------- Station 1: path inspector ---------- */
+const iRaw = document.getElementById("d-inspect-raw");
+const iFlavor = document.getElementById("d-inspect-flavor");
+const relBase = document.getElementById("d-relative-base");
+const relTarget = document.getElementById("d-relative-target");
+let inspectToken = 0;
+async function runInspect() {
+  const token = ++inspectToken;
+  try {
+    const flavor = iFlavor.value;
+    const res = await inspectPath(iRaw.value, flavor);
+    const rel = await relativePath(relBase.value, relTarget.value, flavor);
+    if (token !== inspectToken) return;
+    const meta = document.getElementById("d-inspect-meta");
+    const normalized = document.getElementById("d-inspect-normalized");
+    if (!res.ok) {
+      meta.textContent = "REFUSED";
+      normalized.textContent = failure(res);
+      normalized.classList.add("is-bad");
+      ["d-inspect-root", "d-inspect-parent", "d-inspect-basename", "d-inspect-stem", "d-inspect-ext", "d-inspect-trailing"].forEach(id => {
+        document.getElementById(id).textContent = "—";
+      });
+      document.getElementById("d-inspect-segments").innerHTML = "";
+    } else {
+      meta.textContent = "NORMALIZED · " + flavor.toUpperCase() + (res.is_abs ? " · ANCHORED" : " · RELATIVE");
+      normalized.textContent = res.normalized;
+      normalized.classList.remove("is-bad");
+      document.getElementById("d-inspect-root").textContent = rootLabel(res.root);
+      const segList = document.getElementById("d-inspect-segments");
+      segList.innerHTML = "";
+      const segs = res.segments.length ? res.segments : ["(none)"];
+      for (const seg of segs) {
+        const li = document.createElement("li");
+        li.className = "seg";
+        li.textContent = seg;
+        segList.append(li);
+      }
+      document.getElementById("d-inspect-parent").textContent = res.parent === null ? "None" : res.parent;
+      document.getElementById("d-inspect-basename").textContent = res.basename || '""';
+      document.getElementById("d-inspect-stem").textContent = res.stem || '""';
+      document.getElementById("d-inspect-ext").textContent = res.ext || '""';
+      document.getElementById("d-inspect-trailing").textContent = String(res.trailing_sep);
+    }
+    const relOut = document.getElementById("d-relative-out");
+    if (rel.ok) {
+      relOut.textContent = rel.relative;
+      relOut.classList.remove("is-bad");
+    } else {
+      relOut.textContent = failure(rel);
+      relOut.classList.add("is-bad");
+    }
+  } catch (err) {
+    document.getElementById("d-inspect-normalized").textContent = "engine not loaded";
+  }
+}
+[iRaw, iFlavor, relBase, relTarget].forEach(el => {
+  el.addEventListener("input", runInspect);
+  el.addEventListener("change", runInspect);
+});
+document.querySelectorAll(".chip[data-iraw]").forEach(chip => {
+  chip.addEventListener("click", () => {
+    iRaw.value = chip.dataset.iraw;
+    iFlavor.value = chip.dataset.iflav;
+    runInspect();
+  });
+});
+runInspect();
+
+/* ---------- Station 2: sandbox gate ---------- */
+const jRoot = document.getElementById("d-jail-root");
+const jPath = document.getElementById("d-jail-path");
+const jFlavor = document.getElementById("d-jail-flavor");
+let jailToken = 0;
+async function runJail() {
+  const token = ++jailToken;
+  try {
+    const res = await resolveJail(jRoot.value, jPath.value, jFlavor.value);
+    if (token !== jailToken) return;
+    const verdict = document.getElementById("d-jail-verdict");
+    const result = document.getElementById("d-jail-result");
+    if (res.ok) {
+      verdict.textContent = "ADMITTED";
+      verdict.classList.remove("is-bad");
+      result.textContent = res.resolved;
+      result.classList.remove("is-bad");
+      const info = res.inspect || {};
+      document.getElementById("d-jail-root-kind").textContent = rootLabel(info.root);
+      document.getElementById("d-jail-segments").textContent = info.segments ? info.segments.join(" · ") : "—";
+      document.getElementById("d-jail-detail").textContent = "normalised lexically inside the jail";
+      document.getElementById("d-jail-code").textContent = "none";
+    } else {
+      verdict.textContent = "REFUSED";
+      verdict.classList.add("is-bad");
+      result.textContent = failure(res);
+      result.classList.add("is-bad");
+      document.getElementById("d-jail-root-kind").textContent = "—";
+      document.getElementById("d-jail-segments").textContent = "—";
+      document.getElementById("d-jail-detail").textContent = res.detail || "refused";
+      document.getElementById("d-jail-code").textContent = res.error || "unknown";
+    }
+  } catch (err) {
+    document.getElementById("d-jail-result").textContent = "engine not loaded";
+  }
+}
+[jRoot, jPath, jFlavor].forEach(el => {
+  el.addEventListener("input", runJail);
+  el.addEventListener("change", runJail);
+});
+document.querySelectorAll(".chip[data-jroot]").forEach(chip => {
+  chip.addEventListener("click", () => {
+    jRoot.value = chip.dataset.jroot;
+    jPath.value = chip.dataset.jpath;
+    jFlavor.value = chip.dataset.jflavor;
+    runJail();
+  });
+});
+runJail();
+
+/* ---------- Station 3: glob sieve ---------- */
+const gPatterns = document.getElementById("d-glob-patterns");
+const gCandidate = document.getElementById("d-glob-candidate");
+const gDot = document.getElementById("d-glob-dot");
+const gCi = document.getElementById("d-glob-ci");
+const fileButtons = [...document.querySelectorAll(".file-btn")];
+let globToken = 0;
+async function runGlob() {
+  const token = ++globToken;
+  try {
+    const opts = { dot: gDot.checked, caseInsensitive: gCi.checked, literalSeparator: true };
+    const res = await probeGlobSet(gPatterns.value, gCandidate.value, opts);
+    const lines = ruleLines(gPatterns.value).filter(l => l.trim() !== "");
+    const first = lines.length ? lines[0].trim() : "**";
+    const probe = await probeGlob(first, gCandidate.value, opts);
+    if (token !== globToken) return;
+
+    const verdict = document.getElementById("d-glob-verdict");
+    const result = document.getElementById("d-glob-result");
+    const note = document.getElementById("d-glob-note");
+    const regex = document.getElementById("d-glob-regex");
+    if (!res.ok) {
+      verdict.textContent = "REFUSED";
+      verdict.classList.add("is-bad");
+      result.textContent = failure(res);
+      result.classList.add("is-bad");
+      note.textContent = "";
+      regex.textContent = failure(probe);
+      return;
+    }
+    verdict.textContent = res.matched ? "MATCH" : "NO MATCH";
+    verdict.classList.toggle("is-bad", !res.matched);
+    result.textContent = res.indices.length + " of " + res.length + " patterns";
+    result.classList.toggle("is-bad", res.indices.length === 0);
+    note.textContent = "indices [" + res.indices.join(", ") + "]";
+    regex.textContent = probe.ok ? probe.regex : failure(probe);
+
+    let hits = 0;
+    for (const button of fileButtons) {
+      const path = button.dataset.path;
+      const one = await probeGlobSet(gPatterns.value, path, opts);
+      if (token !== globToken) return;
+      const hit = one.ok && one.matched;
+      button.classList.toggle("is-hit", hit);
+      button.classList.toggle("is-active", path === gCandidate.value);
+      button.title = hit && one.ok ? "hits patterns [" + one.indices.join(", ") + "]" : "no hit";
+      if (hit) hits += 1;
+    }
+    document.getElementById("d-glob-count").textContent = hits + " / " + fileButtons.length + " hit";
+  } catch (err) {
+    document.getElementById("d-glob-result").textContent = "engine not loaded";
+  }
+}
+[gPatterns, gCandidate, gDot, gCi].forEach(el => {
+  el.addEventListener("input", runGlob);
+  el.addEventListener("change", runGlob);
+});
+fileButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    gCandidate.value = button.dataset.path;
+    runGlob();
+  });
+});
+runGlob();
+
+/* ---------- Station 4: ignore layers ---------- */
+const iRules = document.getElementById("d-ignore-rules");
+const iCandidate = document.getElementById("d-ignore-candidate");
+const iDir = document.getElementById("d-ignore-dir");
+const iCi = document.getElementById("d-ignore-ci");
+const ruleList = document.getElementById("d-ignore-rules-list");
+let ignoreToken = 0;
+async function runIgnore() {
+  const token = ++ignoreToken;
+  try {
+    const res = await probeIgnore(iRules.value, iCandidate.value, {
+      isDir: iDir.checked,
+      caseInsensitive: iCi.checked,
+    });
+    if (token !== ignoreToken) return;
+    const verdict = document.getElementById("d-ignore-verdict");
+    const result = document.getElementById("d-ignore-result");
+    const lines = ruleLines(iRules.value);
+    ruleList.innerHTML = "";
+    if (!res.ok) {
+      verdict.textContent = "REFUSED";
+      verdict.classList.add("is-bad");
+      result.textContent = failure(res);
+      result.classList.add("is-bad");
+      document.getElementById("d-ignore-line").textContent = "—";
+      document.getElementById("d-ignore-negated").textContent = "—";
+      document.getElementById("d-ignore-count").textContent = "—";
+      return;
+    }
+    result.textContent = "ignored = " + res.ignored + (res.matched_line === null ? "" : " · line " + res.matched_line);
+    result.classList.toggle("is-bad", res.ignored);
+    verdict.textContent = res.ignored ? "IGNORED" : "TRACKED";
+    verdict.classList.toggle("is-bad", res.ignored);
+    document.getElementById("d-ignore-line").textContent = res.matched_line === null ? "none" : res.matched_line + " — " + ((lines[res.matched_line - 1] || "").trim() || "(blank)");
+    document.getElementById("d-ignore-negated").textContent = String(res.negated);
+    document.getElementById("d-ignore-count").textContent = String(res.rule_count);
+    lines.forEach((line, idx) => {
+      const li = document.createElement("li");
+      const number = idx + 1;
+      if (res.matched_line === number) li.className = "hit";
+      const trimmed = line.trim();
+      if (trimmed === "" || trimmed.startsWith("#")) li.classList.add("skip");
+      const n = document.createElement("span");
+      n.className = "rn";
+      n.textContent = String(number).padStart(2, "0");
+      const txt = document.createElement("span");
+      txt.textContent = line === "" ? "(blank line)" : line;
+      li.append(n, txt);
+      ruleList.append(li);
+    });
+  } catch (err) {
+    document.getElementById("d-ignore-result").textContent = "engine not loaded";
+  }
+}
+[iRules, iCandidate, iDir, iCi].forEach(el => {
+  el.addEventListener("input", runIgnore);
+  el.addEventListener("change", runIgnore);
+});
+document.querySelectorAll(".chip[data-icand]").forEach(chip => {
+  chip.addEventListener("click", () => {
+    iCandidate.value = chip.dataset.icand;
+    iDir.checked = chip.dataset.idir === "1";
+    runIgnore();
+  });
+});
+runIgnore();
+</script>
+</body>
+</html>
