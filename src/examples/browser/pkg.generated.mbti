@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonglob/examples/browser"
+
+// Values
+pub fn glob_probe(String, String, Bool, Bool, Bool) -> String
+
+pub fn globset_probe(String, String, Bool, Bool, Bool) -> String
+
+pub fn ignore_probe(String, String, Bool, Bool) -> String
+
+pub fn inspect_path(String, String) -> String
+
+pub fn join_path(String, String, String) -> String
+
+pub fn relative_path(String, String, String) -> String
+
+pub fn resolve_jail(String, String, String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

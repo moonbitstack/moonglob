@@ -1,0 +1,15 @@
+// Browser glue: exposes moonglob's published API to the documentation site as a
+// JavaScript ES module. All path, glob and ignore decisions stay in this repository's code.
+// Build with `moon build --target js --release src/examples/browser`.
+
+import {
+  "moonbitstack/moonglob/glob",
+  "moonbitstack/moonglob/ignore",
+  "moonbitstack/moonglob/path",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")
