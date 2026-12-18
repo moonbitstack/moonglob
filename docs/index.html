@@ -109,38 +109,6 @@
   color: var(--ink-soft);
 }
 .hero__art svg { display: block; width: 100%; height: auto; border: 1.5px solid var(--ink); }
-.sticker {
-  position: absolute;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 4px 7px;
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
-  white-space: nowrap;
-  z-index: 2;
-}
-.sticker--a { left: -4px; top: 44%; background: var(--yellow); color: var(--on-accent); transform: rotate(-4deg); }
-.sticker--b { right: -6px; bottom: 34px; background: var(--pink); color: var(--on-accent); transform: rotate(3.5deg); }
-.sticker--c { left: 12px; bottom: 12px; background: var(--paper-hi); color: var(--ink); transform: rotate(-1.5deg); }
-.art-stamp {
-  position: absolute;
-  right: 14px;
-  top: 46px;
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: .06em;
-  color: var(--on-accent);
-  border: 2px solid var(--ink);
-  background: var(--yellow);
-  padding: 4px 6px;
-  transform: rotate(5deg);
-  text-transform: uppercase;
-  z-index: 2;
-}
-
 /* shared section heads */
 .section-head {
   display: flex;
@@ -328,8 +296,6 @@
 }
 @media (max-width: 640px) {
   .hero h1 { font-size: clamp(58px, 21vw, 96px); }
-  .sticker--b { right: 4px; bottom: 70px; }
-  .sticker--a { left: 6px; }
   .cut { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 12px; }
   .cut__no { font-size: 42px; }
   .install { font-size: 10.5px; }
@@ -399,7 +365,7 @@
         <span class="row line-1">Slash</span>
         <span class="row line-2">Forest</span>
       </h1>
-      <p class="hero__serif serif-it">a field kit for wild paths — <span>fold them, fence them, match them.</span></p>
+      <p class="hero__serif serif-it">a field kit for wild directory trees — <span>fold them, fence them, match them.</span></p>
       <p class="hero__lede">Lexical path algebra for POSIX and Windows, a sandbox resolver that refuses every escape, wildcards and globstars compiled to finite automata, and layered <code>.gitignore</code> rules. Pure functions over strings — no disk, no ambient state.</p>
       <div class="hero__install">
         <div class="install">
@@ -415,8 +381,8 @@
     </div>
 
     <div class="hero__art">
-      <div class="hero__artcap"><span>Plate 01 — Slash Forest</span><span>pink · pine · sun yellow</span></div>
-      <svg viewBox="0 0 560 470" role="img" aria-label="Risograph print of a pine forest built from slash strokes, with a dotted glob trail running through and a sandbox fence stopping an escape route.">
+      <div class="hero__artcap"><span>Plate 01 — Slash Forest</span><span>directory tree · glob sieve</span></div>
+      <svg viewBox="0 0 560 500" role="img" aria-label="Risograph specimen of a directory tree inside a dashed sandbox fence. Yellow bands mark the five .mbt files hit by the **/*.mbt pattern; ignored files are hatched and struck through; a dashed ../../etc/passwd escape path is crossed out at the fence.">
         <defs>
           <pattern id="dots-pink" width="11" height="11" patternUnits="userSpaceOnUse">
             <circle cx="3" cy="3" r="1.7" fill="var(--pink)"/>
@@ -424,88 +390,184 @@
           <pattern id="dots-pine" width="9" height="9" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1.1" fill="var(--pine)"/>
           </pattern>
-          <g id="pine">
-            <path d="M0 0 L17 32 L8 32 L25 63 L13 63 L35 99 L-35 99 L-13 63 L-25 63 L-8 32 L-17 32 Z" fill="currentColor"/>
-            <rect x="-4" y="99" width="8" height="23" fill="currentColor"/>
-            <g stroke="var(--paper-hi)" stroke-width="2.4" stroke-linecap="round" opacity=".8">
-              <path d="M-14 44 L6 30 M-17 55 L10 37 M-19 80 L18 55 M-14 92 L22 66"/>
-            </g>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+            <path d="M -1 7 L 7 -1 M -1 1 L 1 -1 M 5 7 L 7 5" stroke="var(--pink)" stroke-width="1.15" opacity=".8"/>
+          </pattern>
+          <g id="folder">
+            <path d="M -7 -5 H -2 L 0 -3 H 7 V 4 H -7 Z" fill="currentColor"/>
           </g>
         </defs>
-        <rect width="560" height="470" fill="var(--paper-hi)"/>
-        <rect x="0" y="0" width="250" height="150" fill="url(#dots-pink)" opacity=".55"/>
-        <rect x="330" y="320" width="230" height="150" fill="url(#dots-pine)" opacity=".48"/>
+
+        <rect width="560" height="500" fill="var(--paper-hi)"/>
+        <rect x="346" y="22" width="206" height="130" fill="url(#dots-pink)" opacity=".42"/>
+        <rect x="336" y="418" width="216" height="74" fill="url(#dots-pine)" opacity=".3"/>
+
+        <!-- pattern plate -->
         <g style="mix-blend-mode:var(--blend)">
-          <circle cx="430" cy="126" r="98" fill="var(--pink)"/>
-          <circle cx="402" cy="146" r="82" fill="var(--yellow)"/>
-          <path d="M330 14 L372 8 L350 104 L306 110 Z" fill="var(--pink)" opacity=".85"/>
+          <circle cx="448" cy="126" r="84" fill="var(--pink)"/>
+          <circle cx="431" cy="137" r="64" fill="var(--yellow)"/>
+          <path d="M 358 50 L 390 42 L 372 104 L 342 112 Z" fill="var(--pink)" opacity=".85"/>
         </g>
-        <text x="14" y="34" font-family="Space Mono, monospace" font-size="10" fill="var(--ink)" letter-spacing="1.5">JAIL ROOT /srv/repo</text>
-        <path d="M12 122 L428 122 L428 438 L12 438 Z" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="9 7"/>
-        <text x="20" y="144" font-family="Space Mono, monospace" font-size="8.5" fill="var(--ink-soft)" letter-spacing="1.2">SECTION A — WILD INPUTS</text>
+        <g transform="rotate(-6 446 136)" text-anchor="middle">
+          <text x="446" y="146" font-family="Space Mono, monospace" font-weight="700" font-size="33" letter-spacing="-1.4" fill="#101710">**/*.mbt</text>
+          <text x="446" y="165" font-family="Space Mono, monospace" font-weight="700" font-size="7.5" letter-spacing="1.5" fill="#101710">WILDCARDS → AUTOMATON</text>
+        </g>
+        <text x="448" y="232" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="8" letter-spacing="1.5" fill="var(--ink-soft)">PATTERN PLATE · GLOB SIEVE</text>
+        <path d="M 338 244 H 552" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="2 5" opacity=".5"/>
 
-        <g style="color:var(--pine)" opacity=".92">
-          <use href="#pine" transform="translate(120 216) scale(.62)"/>
-          <use href="#pine" transform="translate(214 204) scale(.5)"/>
-          <use href="#pine" transform="translate(318 224) scale(.56)"/>
-        </g>
-        <g style="color:var(--blue)" opacity=".75">
-          <use href="#pine" transform="translate(162 232) scale(.46)"/>
-          <use href="#pine" transform="translate(276 236) scale(.44)"/>
-        </g>
-        <g style="color:var(--pine)">
-          <use href="#pine" transform="translate(72 292) scale(.96)"/>
-          <use href="#pine" transform="translate(372 300) scale(.86)"/>
-        </g>
-        <g style="color:var(--blue)" opacity=".7">
-          <use href="#pine" transform="translate(248 258) scale(.74)"/>
-        </g>
-        <g style="color:var(--pine)">
-          <use href="#pine" transform="translate(160 310) scale(1.04)"/>
-          <use href="#pine" transform="translate(304 322) scale(.9)"/>
-        </g>
+        <!-- tally -->
+        <text x="337" y="310" font-family="Archivo Black, sans-serif" font-size="68" letter-spacing="-4" fill="var(--pink)">5</text>
+        <text x="390" y="270" font-family="Archivo Black, sans-serif" font-size="15" letter-spacing="-.3" fill="var(--ink)">MATCHED</text>
+        <text x="390" y="288" font-family="Space Mono, monospace" font-weight="700" font-size="9" fill="var(--ink)">by **/*.mbt</text>
+        <text x="390" y="302" font-family="Space Mono, monospace" font-size="8.5" fill="var(--ink-soft)">see the yellow bands</text>
 
-        <path d="M22 422 C 118 402 110 352 190 346 C 268 340 240 296 322 292 C 398 288 412 240 494 252" fill="none" stroke="var(--ink)" stroke-width="15" stroke-linecap="round"/>
-        <path d="M22 422 C 118 402 110 352 190 346 C 268 340 240 296 322 292 C 398 288 412 240 494 252" fill="none" stroke="var(--yellow)" stroke-width="8" stroke-linecap="round"/>
-        <path d="M22 422 C 118 402 110 352 190 346 C 268 340 240 296 322 292 C 398 288 412 240 494 252" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-dasharray="2 11" stroke-linecap="round"/>
+        <!-- pattern anatomy -->
+        <path d="M 338 322 H 552" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="2 5" opacity=".5"/>
+        <text x="338" y="340" font-family="Space Mono, monospace" font-weight="700" font-size="8" letter-spacing="1.2" fill="var(--ink-soft)">PATTERN ANATOMY</text>
+        <rect x="338" y="351" width="30" height="18" fill="var(--yellow)"/>
+        <text x="353" y="364.5" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="10.5" fill="var(--on-accent)">**</text>
+        <text x="398" y="364.5" font-family="Space Mono, monospace" font-size="9" fill="var(--ink)">any depth</text>
+        <rect x="338" y="378" width="30" height="18" fill="var(--pink)"/>
+        <text x="353" y="391.5" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="10.5" fill="var(--on-accent)">*</text>
+        <text x="398" y="391.5" font-family="Space Mono, monospace" font-size="9" fill="var(--ink)">any file name</text>
+        <rect x="338" y="405" width="48" height="18" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="362" y="418.5" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="10.5" fill="var(--ink)">.mbt</text>
+        <text x="398" y="418.5" font-family="Space Mono, monospace" font-size="9" fill="var(--ink)">literal suffix</text>
 
-        <g font-family="Space Mono, monospace" font-size="10" font-weight="700" fill="var(--on-accent)">
-          <rect x="52" y="368" width="58" height="20" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.5"/>
-          <text x="60" y="382">src/</text>
-          <rect x="236" y="268" width="76" height="20" fill="var(--pink)" stroke="var(--ink)" stroke-width="1.5"/>
-          <text x="244" y="282">**/*.mbt</text>
-          <rect x="426" y="224" width="46" height="20" fill="var(--paper-hi)" stroke="var(--ink)" stroke-width="1.5"/>
-          <text x="434" y="238">lib</text>
+        <!-- ignore note + sticker -->
+        <text x="338" y="444" font-family="Space Mono, monospace" font-weight="700" font-size="8" letter-spacing="1.1" fill="var(--ink-soft)">IGNORE LAYER</text>
+        <text x="338" y="458" font-family="Space Mono, monospace" font-size="8.4" fill="var(--ink-soft)">build/ ancestor wins</text>
+        <g transform="rotate(4 499 450)">
+          <rect x="460" y="439" width="78" height="22" fill="var(--pink)" stroke="var(--ink)" stroke-width="1.8"/>
+          <text x="499" y="454" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="9.5" fill="var(--on-accent)">!keep.tmp</text>
         </g>
 
-        <g stroke="var(--ink)" stroke-width="3">
-          <path d="M436 302 L436 392 M470 296 L470 398 M504 304 L504 390 M538 310 L538 384"/>
-          <path d="M424 326 H552 M424 366 H552"/>
-        </g>
-        <g fill="var(--yellow)" stroke="var(--ink)" stroke-width="2">
-          <rect x="432" y="296" width="8" height="12"/>
-          <rect x="466" y="290" width="8" height="12"/>
-          <rect x="500" y="298" width="8" height="12"/>
-          <rect x="534" y="304" width="8" height="12"/>
-        </g>
-        <rect x="444" y="338" width="96" height="22" fill="var(--ink)"/>
-        <text x="452" y="353" font-family="Space Mono, monospace" font-size="9" fill="var(--paper)" letter-spacing="1">jail_resolve</text>
+        <!-- jail fence and tab -->
+        <rect x="12" y="56" width="316" height="432" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="9 7"/>
+        <path d="M 258 60 L 300 60 L 196 484 L 154 484 Z" fill="var(--pink)" opacity=".11" style="mix-blend-mode:var(--blend)"/>
+        <rect x="22" y="20" width="168" height="24" fill="var(--ink)"/>
+        <text x="32" y="36" font-family="Space Mono, monospace" font-weight="700" font-size="9.5" letter-spacing="1" fill="var(--paper-hi)">JAIL ROOT /srv/repo</text>
+        <text transform="rotate(90 313 72)" x="313" y="72" font-family="Space Mono, monospace" font-weight="700" font-size="7.6" letter-spacing="1.5" fill="var(--pink)" opacity=".9">SANDBOX BOUNDARY · JAIL_RESOLVE</text>
 
-        <path d="M334 206 C 382 190 404 212 446 236" fill="none" stroke="var(--pink)" stroke-width="3" stroke-dasharray="7 5"/>
-        <path d="M430 224 L452 238 L430 250" fill="none" stroke="var(--pink)" stroke-width="3"/>
-        <g stroke="var(--pink)" stroke-width="3.5" stroke-linecap="round">
-          <path d="M470 216 L492 238 M492 216 L470 238"/>
+        <!-- refused escape -->
+        <text x="104" y="81" font-family="Space Mono, monospace" font-weight="700" font-size="9" fill="var(--pink)">../../etc/passwd</text>
+        <path d="M 102 77.5 H 190" stroke="var(--ink)" stroke-width="1.5"/>
+        <path d="M 196 79 C 220 79 240 71 250 62" fill="none" stroke="var(--pink)" stroke-width="2.4" stroke-dasharray="7 5"/>
+        <path d="M 255 57 L 250 58.2 L 245 65.5 Z" fill="var(--pink)"/>
+        <g stroke="var(--pink)" stroke-width="5" stroke-linecap="round">
+          <path d="M 247 47 L 265 65 M 265 47 L 247 65"/>
         </g>
-        <text x="404" y="198" font-family="Space Mono, monospace" font-size="10" font-weight="700" fill="var(--pink)">../ REFUSED</text>
+        <g transform="rotate(-2.5 260 34)">
+          <rect x="196" y="23" width="128" height="22" fill="var(--pink)" stroke="var(--ink)" stroke-width="1.8"/>
+          <text x="260" y="39" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="11.5" letter-spacing="1.2" fill="var(--on-accent)">ESCAPE REFUSED</text>
+        </g>
 
-        <text x="18" y="454" font-family="Space Mono, monospace" font-size="9" fill="var(--ink-soft)">path → segments → fold → fence → match</text>
+        <!-- tree guides -->
+        <g fill="none" stroke="var(--ink-soft)" stroke-width="1.4" opacity=".55">
+          <path d="M 34 93 V 448.5"/>
+          <path d="M 34 113.5 H 41 M 34 343.5 H 41 M 34 398.5 H 41 M 34 448.5 H 41"/>
+          <path d="M 49 117.5 V 313.5"/>
+          <path d="M 49 138.5 H 56 M 49 213.5 H 56 M 49 263.5 H 56 M 49 313.5 H 56"/>
+          <path d="M 64 142.5 V 188.5"/>
+          <path d="M 64 163.5 H 70 M 64 188.5 H 70"/>
+          <path d="M 64 217.5 V 238.5"/>
+          <path d="M 64 238.5 H 70"/>
+          <path d="M 64 267.5 V 288.5"/>
+          <path d="M 64 288.5 H 70"/>
+          <path d="M 49 347.5 V 368.5"/>
+          <path d="M 49 368.5 H 52"/>
+          <path d="M 49 402.5 V 423.5"/>
+          <path d="M 49 423.5 H 52"/>
+        </g>
+
+        <!-- folders -->
+        <g style="color:var(--ink)"><use href="#folder" transform="translate(34 88.5) scale(1.15)"/></g>
+        <text x="46" y="92" font-family="Archivo Black, sans-serif" font-size="13" letter-spacing="-.2" fill="var(--ink)">repo/</text>
+
+        <g style="color:var(--pine)"><use href="#folder" transform="translate(49 113.5)"/></g>
+        <text x="60" y="117" font-family="Archivo Black, sans-serif" font-size="11.5" letter-spacing=".1" fill="var(--pine)">src/</text>
+
+        <g style="color:var(--pine)"><use href="#folder" transform="translate(64 138.5) scale(.92)"/></g>
+        <text x="75" y="142" font-family="Space Mono, monospace" font-weight="700" font-size="10.5" fill="var(--pine)">glob/</text>
+
+        <g style="color:var(--pine)"><use href="#folder" transform="translate(64 213.5) scale(.92)"/></g>
+        <text x="75" y="217" font-family="Space Mono, monospace" font-weight="700" font-size="10.5" fill="var(--pine)">path/</text>
+
+        <g style="color:var(--pine)"><use href="#folder" transform="translate(64 263.5) scale(.92)"/></g>
+        <text x="75" y="267" font-family="Space Mono, monospace" font-weight="700" font-size="10.5" fill="var(--pine)">ignore/</text>
+
+        <g style="color:var(--blue)"><use href="#folder" transform="translate(49 343.5)"/></g>
+        <text x="60" y="347" font-family="Archivo Black, sans-serif" font-size="11.5" letter-spacing=".1" fill="var(--blue)">tests/</text>
+
+        <g style="color:var(--pink)"><use href="#folder" transform="translate(49 398.5)"/></g>
+
+        <!-- matched files: yellow overprint bands -->
+        <g>
+          <rect x="85" y="155" width="58" height="17" fill="var(--yellow)"/>
+          <rect x="85" y="180" width="88" height="17" fill="var(--yellow)"/>
+          <rect x="85" y="230" width="58" height="17" fill="var(--yellow)"/>
+          <rect x="85" y="280" width="70" height="17" fill="var(--yellow)"/>
+          <rect x="70" y="360" width="88" height="17" fill="var(--yellow)"/>
+        </g>
+        <g fill="var(--on-accent)" font-family="Space Mono, monospace" font-size="10" font-weight="700">
+          <text x="90" y="167">glob.mbt</text>
+          <text x="90" y="192">glob_test.mbt</text>
+          <text x="90" y="242">path.mbt</text>
+          <text x="90" y="292">ignore.mbt</text>
+          <text x="75" y="372">glob_test.mbt</text>
+        </g>
+        <g fill="var(--ink-soft)" font-family="Space Mono, monospace" font-size="10">
+          <text x="90" y="317">README.md</text>
+        </g>
+
+        <!-- ignored rows: pink strike-through + hatch tag -->
+        <text x="60" y="402" font-family="Archivo Black, sans-serif" font-size="11.5" letter-spacing=".1" fill="var(--ink)">build/</text>
+        <path d="M 56 399 H 108" stroke="var(--pink)" stroke-width="2"/>
+        <g fill="var(--ink)" font-family="Space Mono, monospace" font-weight="700" font-size="10">
+          <text x="75" y="427">important.txt</text>
+          <text x="60" y="452">notes.tmp</text>
+        </g>
+        <g fill="none" stroke="var(--pink)" stroke-width="1.8">
+          <path d="M 73 424 H 155 M 58 449 H 117"/>
+        </g>
+        <g fill="url(#hatch)" stroke="var(--ink)" stroke-width=".8">
+          <rect x="112" y="390" width="24" height="13"/>
+          <rect x="160" y="415" width="24" height="13"/>
+          <rect x="122" y="440" width="24" height="13"/>
+        </g>
+
+        <!-- status dots -->
+        <g fill="var(--pink)" stroke="var(--ink)" stroke-width="1">
+          <circle cx="79" cy="163.5" r="3.2"/>
+          <circle cx="79" cy="188.5" r="3.2"/>
+          <circle cx="79" cy="238.5" r="3.2"/>
+          <circle cx="79" cy="288.5" r="3.2"/>
+          <circle cx="64" cy="368.5" r="3.2"/>
+        </g>
+        <circle cx="79" cy="313.5" r="2.8" fill="none" stroke="var(--ink-soft)" stroke-width="1.3"/>
+        <g fill="none" stroke="var(--pink)" stroke-width="1.6">
+          <circle cx="64" cy="423.5" r="3.4"/>
+          <path d="M 61.6 426.4 L 66.4 420.6"/>
+          <circle cx="49" cy="448.5" r="3.4"/>
+          <path d="M 46.6 451.4 L 51.4 445.6"/>
+        </g>
+
+        <!-- legend -->
+        <path d="M 22 462 H 318" stroke="var(--ink)" stroke-width="1" opacity=".35"/>
+        <g font-family="Space Mono, monospace" font-size="9" fill="var(--ink-soft)">
+          <circle cx="28" cy="476" r="3.3" fill="var(--pink)" stroke="var(--ink)" stroke-width=".9"/>
+          <text x="37" y="479.5">matched</text>
+          <rect x="90" y="469" width="12" height="12" fill="url(#hatch)" stroke="var(--ink)" stroke-width=".7"/>
+          <text x="109" y="479.5">ignored</text>
+          <circle cx="166" cy="476" r="2.9" fill="none" stroke="var(--ink-soft)" stroke-width="1.3"/>
+          <text x="175" y="479.5">other</text>
+          <text x="318" y="479.5" text-anchor="end" fill="var(--ink)" font-weight="700">**/*.mbt</text>
+        </g>
+
         <g stroke="var(--ink)" stroke-width="1">
-          <path d="M16 460 H44 M30 452 V468 M544 460 H516 M530 452 V468"/>
+          <path d="M 16 492 H 44 M 30 484 V 498 M 544 492 H 516 M 530 484 V 498"/>
         </g>
       </svg>
-      <span class="sticker sticker--a">**/*.mbt</span>
-      <span class="sticker sticker--b">!keep.tmp</span>
-      <span class="art-stamp">escape<br>refused</span>
     </div>
   </section>
 
