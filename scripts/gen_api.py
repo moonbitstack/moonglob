@@ -338,7 +338,7 @@ SHELL = r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API reference — moonglob</title>
 <meta name="description" content="Complete API reference for moonglob: path, glob, ignore and the root facade, generated from pkg.generated.mbti and source doc comments.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='72' height='72' fill='%23fff'/%3E%3Cpath d='M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z' fill='%23000'/%3E%3Cpath d='M18 9 L22 12 L58 56 L54 59 Z' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ffd400' stroke-width='10' stroke-linecap='round' transform='translate(2.5 2.5)'/%3E%3Cpath d='M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38' fill='none' stroke='%23ff3d95' stroke-width='10' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' rx='12' fill='%23f2e7d0'/%3E%3Crect x='1.4' y='1.4' width='69.2' height='69.2' rx='10.8' fill='none' stroke='%23101710' stroke-width='2.8'/%3E%3Cg transform='translate(4.32 4.32) scale(0.88)'%3E%3Cpath d='M24 13 H13.5 V59 H24 M48 13 H58.5 V59 H48' transform='translate(3 3)' fill='none' stroke='%23ffd400' stroke-width='9' stroke-linejoin='miter' stroke-linecap='butt'/%3E%3Cpath d='M24 13 H13.5 V59 H24 M48 13 H58.5 V59 H48' fill='none' stroke='%23ff3d95' stroke-width='9' stroke-linejoin='miter' stroke-linecap='butt'/%3E%3Cg stroke='%23101710' stroke-width='7.5' stroke-linecap='round'%3E%3Cline x1='36' y1='24' x2='36' y2='48'/%3E%3Cline x1='25.61' y1='30' x2='46.39' y2='42'/%3E%3Cline x1='46.39' y1='30' x2='25.61' y2='42'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
 <script>
 (function () {
   var root = document.documentElement;
@@ -369,20 +369,16 @@ SHELL = r'''<!DOCTYPE html>
   <div class="ticket__row">
     <a class="brand" href="index.html">
       <svg class="brand__logo" viewBox="0 0 72 72" aria-hidden="true">
-        <defs>
-          <mask id="brand-cut-api">
-            <rect width="72" height="72" fill="#fff"/>
-            <g fill="#000">
-              <path d="M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z"/>
-              <path d="M18 9 L22 12 L58 56 L54 59 Z"/>
-            </g>
-          </mask>
-        </defs>
-        <g mask="url(#brand-cut-api)">
-          <g style="mix-blend-mode:var(--blend)">
-            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="10" stroke-linecap="round" transform="translate(2.5 2.5)"/>
-            <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="10" stroke-linecap="round"/>
-          </g>
+        <g style="mix-blend-mode:var(--blend)">
+          <path d="M24 13 H13.5 V59 H24 M48 13 H58.5 V59 H48" transform="translate(3 3)" fill="none" stroke="var(--yellow)" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt"/>
+        </g>
+        <g style="mix-blend-mode:var(--blend)">
+          <path d="M24 13 H13.5 V59 H24 M48 13 H58.5 V59 H48" fill="none" stroke="var(--pink)" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt"/>
+        </g>
+        <g stroke="var(--ink)" stroke-width="7.5" stroke-linecap="round">
+          <line x1="36" y1="24" x2="36" y2="48"/>
+          <line x1="25.61" y1="30" x2="46.39" y2="42"/>
+          <line x1="46.39" y1="30" x2="25.61" y2="42"/>
         </g>
       </svg>
       <span class="brand__name">moonglob</span>
@@ -438,8 +434,13 @@ SHELL = r'''<!DOCTYPE html>
 <footer class="colophon">
   <span class="colophon__mark">
     <svg viewBox="0 0 72 72" aria-hidden="true">
-      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--pink)" stroke-width="9" stroke-linecap="round"/>
-      <path d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-linecap="round" transform="translate(2 2)"/>
+      <path d="M24 13 H13.5 V59 H24 M48 13 H58.5 V59 H48" transform="translate(3 3)" fill="none" stroke="var(--colophon-ghost)" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt"/>
+      <path d="M24 13 H13.5 V59 H24 M48 13 H58.5 V59 H48" fill="none" stroke="var(--colophon-frame)" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt"/>
+      <g stroke="var(--paper)" stroke-width="7.5" stroke-linecap="round">
+        <line x1="36" y1="24" x2="36" y2="48"/>
+        <line x1="25.61" y1="30" x2="46.39" y2="42"/>
+        <line x1="46.39" y1="30" x2="25.61" y2="42"/>
+      </g>
     </svg>
     moonglob — API reference · Apache-2.0
   </span>

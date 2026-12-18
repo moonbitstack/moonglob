@@ -1,27 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-label="moonglob">
   <style>
-    .pink { stroke: #ff3d95; }
-    .yellow { stroke: #ffd400; }
-    .blend { mix-blend-mode: multiply; }
+    svg { --lp: #ff3d95; --ly: #ffd400; --li: #101710; --hi: #fbf3e1; --lb: multiply; }
     @media (prefers-color-scheme: dark) {
-      .pink { stroke: #ff6ab5; }
-      .yellow { stroke: #ffe04a; }
-      .blend { mix-blend-mode: screen; }
+      svg { --lp: #ff6ab5; --ly: #ffe04a; --li: #efe8d4; --hi: #121b14; --lb: screen; }
     }
   </style>
-  <defs>
-    <mask id="moonglob-star-cut">
-      <rect width="72" height="72" fill="#fff"/>
-      <g fill="#000">
-        <path d="M45 23 L47 29 L53 29.5 L48.2 33.2 L49.8 39.5 L45 35.8 L40.2 39.5 L41.8 33.2 L37 29.5 L43 29 Z"/>
-        <path d="M18 9 L22 12 L58 56 L54 59 Z"/>
-      </g>
-    </mask>
-  </defs>
-  <g mask="url(#moonglob-star-cut)">
-    <g class="blend">
-      <path class="yellow" d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke-width="10" stroke-linecap="round" transform="translate(2.5 2.5)"/>
-      <path class="pink" d="M8 46 C 12 26 30 12 45 22 C 58 31 56 52 40 56 C 26 60 16 46 24 34 C 34 20 58 20 66 38" fill="none" stroke-width="10" stroke-linecap="round"/>
+  <rect width="72" height="72" rx="12" fill="var(--hi)"/>
+  <rect x="1.4" y="1.4" width="69.2" height="69.2" rx="10.8" fill="none" stroke="var(--li)" stroke-width="2.8"/>
+  <g transform="translate(4.32 4.32) scale(0.88)">
+    <g style="mix-blend-mode:var(--lb)">
+      <path d="M24 13 H13.5 V59 H24 M48 13 H58.5 V59 H48" transform="translate(3 3)" fill="none" stroke="var(--ly)" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt"/>
+    </g>
+    <g style="mix-blend-mode:var(--lb)">
+      <path d="M24 13 H13.5 V59 H24 M48 13 H58.5 V59 H48" fill="none" stroke="var(--lp)" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt"/>
+    </g>
+    <g stroke="var(--li)" stroke-width="7.5" stroke-linecap="round">
+      <line x1="36" y1="24" x2="36" y2="48"/>
+      <line x1="25.61" y1="30" x2="46.39" y2="42"/>
+      <line x1="46.39" y1="30" x2="25.61" y2="42"/>
     </g>
   </g>
 </svg>

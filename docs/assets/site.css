@@ -681,6 +681,9 @@ html[data-theme="dark"] .btn--ghost:hover { color: #0c120e; }
 .colophon a { color: var(--yellow); text-decoration: none; }
 .colophon a:hover { text-decoration: underline; }
 .colophon__mark { display: inline-flex; align-items: center; gap: 8px; }
+/* The footer plate flips with the theme, so its mark keeps its own oil colours. */
+.colophon { --colophon-frame: #ff3d95; --colophon-ghost: #ffd400; }
+html[data-theme="dark"] .colophon { --colophon-frame: #c9186b; --colophon-ghost: #0f5138; }
 .colophon__mark svg { width: 22px; height: 22px; display: block; }
 .colophon__links { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
 
