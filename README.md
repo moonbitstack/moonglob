@@ -89,6 +89,10 @@ assert_true(refused)
 - [API reference](https://moonbitstack.github.io/moonglob/api.html) — every public type, function, method and variant.
 - [Wilderness bench](https://moonbitstack.github.io/moonglob/demo.html) — four live stations running the compiled engine in the browser.
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `scripts/verify_formal.py`, `moon test` conformance suite.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
