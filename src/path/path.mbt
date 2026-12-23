@@ -59,11 +59,11 @@ pub impl Show for Refused with fn output(self, logger) {
 ///|
 /// Immutable parsed path value with structural normalization and formatting.
 #derive(Eq, Debug)
-pub struct FsPath {
-  priv flavor_val : Flavor
-  priv root_val : Root
-  priv segs : Array[String]
-  priv trailing_sep : Bool
+struct FsPath {
+  flavor_val : Flavor
+  root_val : Root
+  segs : Array[String]
+  trailing_sep : Bool
 }
 
 ///|

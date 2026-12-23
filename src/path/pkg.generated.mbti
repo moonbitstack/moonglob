@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonglob/path"
 
 import {
@@ -30,9 +30,7 @@ pub(all) enum Flavor {
 pub impl Show for Flavor
 
 #derive(Eq, @debug.Debug)
-pub struct FsPath {
-  // private fields
-}
+type FsPath
 pub fn FsPath::basename(Self) -> String
 pub fn FsPath::ext(Self) -> String
 pub fn FsPath::flavor(Self) -> Flavor

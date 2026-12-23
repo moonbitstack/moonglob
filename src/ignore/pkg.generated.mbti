@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonglob/ignore"
 
 import {
@@ -19,9 +19,7 @@ pub(all) struct Decision {
 }
 pub impl Show for Decision
 
-pub struct IgnoreMatcher {
-  // private fields
-}
+type IgnoreMatcher
 pub fn IgnoreMatcher::add_lines(Self, StringView) -> Unit raise @glob.Refused
 pub fn IgnoreMatcher::decide(Self, StringView, is_dir? : Bool) -> Decision
 pub fn IgnoreMatcher::empty(case_insensitive? : Bool) -> Self

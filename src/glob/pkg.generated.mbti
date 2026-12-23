@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonglob/glob"
 
 import {
@@ -20,17 +20,13 @@ pub(all) suberror Refused {
 pub impl Show for Refused
 
 // Types and methods
-pub struct Glob {
-  // private fields
-}
+type Glob
 pub fn Glob::compile(StringView, options? : Options) -> Self raise Refused
 pub fn Glob::matches(Self, StringView) -> Bool
 pub fn Glob::pattern(Self) -> String
 pub fn Glob::regex_source(Self) -> String
 
-pub struct GlobSet {
-  // private fields
-}
+type GlobSet
 pub fn GlobSet::compile(ArrayView[String], options? : Options) -> Self raise Refused
 pub fn GlobSet::length(Self) -> Int32
 pub fn GlobSet::matches(Self, StringView) -> Bool

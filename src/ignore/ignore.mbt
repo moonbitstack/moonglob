@@ -32,10 +32,10 @@ priv struct Rule {
 ///|
 /// Ordered `.gitignore` / `.moonignore` rule evaluator with last-match-wins and
 /// parent-directory exclusion semantics.
-pub struct IgnoreMatcher {
-  priv case_insensitive : Bool
-  priv rules : Array[Rule]
-  priv mut next_line : Int32
+struct IgnoreMatcher {
+  case_insensitive : Bool
+  rules : Array[Rule]
+  mut next_line : Int32
 }
 
 ///|

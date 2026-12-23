@@ -41,17 +41,17 @@ pub fn Options::default() -> Options {
 
 ///|
 /// Compiled glob pattern backed by a linear-time `@moonregex.Pattern`.
-pub struct Glob {
-  priv raw : String
-  priv regex_src : String
-  priv opts : Options
-  priv re : @moonregex.Pattern
+struct Glob {
+  raw : String
+  regex_src : String
+  opts : Options
+  re : @moonregex.Pattern
 }
 
 ///|
 /// Set of compiled globs matched independently over candidate paths.
-pub struct GlobSet {
-  priv globs : Array[Glob]
+struct GlobSet {
+  globs : Array[Glob]
 }
 
 ///|

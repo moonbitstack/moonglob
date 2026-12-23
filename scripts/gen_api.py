@@ -20,10 +20,10 @@ PACKAGES = [
 ]
 
 DECL = re.compile(
-    r"^pub(?:\((?:all|open)\))?\s+(fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+"
+    r"^(?:pub(?:\((?:all|open)\))?\s+)?(fn(?:\[[^\]]*\])?|let|struct|enum|suberror|trait|type)\s+"
     r"([A-Za-z_]\w*(?:::[A-Za-z_]\w*)?)"
 )
-ITEM = re.compile(r"^pub(?:\((?:all|open)\))?\s+(suberror|struct|enum|trait)\s+(\w+)")
+ITEM = re.compile(r"^(?:pub(?:\((?:all|open)\))?\s+)?(suberror|struct|enum|trait|type)\s+(\w+)")
 METHOD = re.compile(r"^pub\s+fn(?:\[[^\]]*\])?\s+(\w+)::(\w+)\s*\(")
 FUNCTION = re.compile(r"^pub\s+fn(?:\[[^\]]*\])?\s+(\w+)\s*\(")
 VALUE = re.compile(r"^pub\s+let\s+(\w+)")
@@ -98,7 +98,7 @@ def parse_mbti(folder):
     i = 0
     while i < len(lines):
         raw = lines[i]
-        if not raw.startswith("pub"):
+        if not (raw.startswith("pub") or raw.startswith("type ") or raw.startswith("struct ")):
             i += 1
             continue
         block = [raw]
@@ -207,7 +207,7 @@ def render_package(short, module, folder, tag, shared_docs):
     intro = intro_of(folder)
 
     errors = [it for it in items if it["kind"] == "error"]
-    types = [it for it in items if it["kind"] in ("struct", "enum", "trait", "typealias")]
+    types = [it for it in items if it["kind"] in ("struct", "enum", "trait", "type", "typealias")]
     values = [it for it in items if it["kind"] == "value"]
     functions = [it for it in items if it["kind"] == "fn"]
     usings = [it for it in items if it["kind"] == "using"]
@@ -233,7 +233,7 @@ def render_package(short, module, folder, tag, shared_docs):
         name = it["name"]
         kind = it["kind"]
         a = anchor(short, name)
-        label = {"error": "error", "struct": "struct", "enum": "enum", "trait": "trait", "typealias": "alias"}[kind]
+        label = {"error": "error", "struct": "struct", "enum": "enum", "trait": "trait", "type": "type", "typealias": "alias"}[kind]
         text = [f'<article class="api-item" id="{a}" data-api-item="{esc(name)}">']
         text.append(
             f'<div class="api-item__head"><span class="kind kind--{"type" if kind != "error" else "error"}">{label}</span>'

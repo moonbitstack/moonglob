@@ -1,10 +1,10 @@
 name = "moonbitstack/moonglob"
 
-version = "0.1.1"
+version = "0.2.0"
 
 import {
-  "moonbitstack/moonregex@0.2.2",
-  "moonbitstack/moonucd@0.2.2",
+  "moonbitstack/moonregex@0.3.0",
+  "moonbitstack/moonucd@0.3.0",
 }
 
 readme = "README.md"
@@ -21,7 +21,9 @@ keywords = [
   "fnmatch",
   "sandbox",
   "path-normalization",
-  "moonbit",
+  "ignore-crate",
+  "minimatch",
+  "picomatch",
 ]
 
 description = "Zero-IO cross-platform path algebra, sandbox traversal guards, globs, and .gitignore matching for MoonBit."
