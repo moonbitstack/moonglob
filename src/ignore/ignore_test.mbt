@@ -43,3 +43,17 @@ test "gitignore matches hidden files matching wildcard" {
   assert_true(m.is_ignored(".secret.swp"))
   assert_true(m.is_ignored("nested/.draft.swp"))
 }
+
+///|
+test "scoped nested subdirectory .gitignore rules and negations" {
+  let m = @ignore.IgnoreMatcher::parse("*.log\n")
+  m.add_scoped_lines("packages/web", "dist/\n!debug.log\n")
+  // Root rule still applies outside packages/web
+  assert_true(m.is_ignored("root.log"))
+  assert_true(m.is_ignored("packages/api/debug.log"))
+  // Subdirectory negation applies only inside packages/web
+  assert_false(m.is_ignored("packages/web/debug.log"))
+  // Subdirectory dist/ applies only inside packages/web
+  assert_true(m.is_ignored("packages/web/dist/app.js"))
+  assert_false(m.is_ignored("packages/api/dist/app.js"))
+}

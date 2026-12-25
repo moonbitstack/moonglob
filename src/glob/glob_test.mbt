@@ -59,3 +59,19 @@ test "GlobSet and compile errors" {
     }
   }
 }
+
+///|
+test "POSIX character classes and git t3070-wildmatch edge patterns" {
+  assert_true(
+    @glob.glob_match("file_[[:digit:]][[:digit:]].txt", "file_42.txt"),
+  )
+  assert_false(
+    @glob.glob_match("file_[[:digit:]][[:digit:]].txt", "file_4a.txt"),
+  )
+  assert_true(@glob.glob_match("[[:alpha:]]*.mbt", "main.mbt"))
+  assert_false(@glob.glob_match("[[:alpha:]]*.mbt", "9main.mbt"))
+  assert_true(@glob.glob_match("hex_[[:xdigit:]][[:xdigit:]]", "hex_aF"))
+  assert_false(@glob.glob_match("hex_[[:xdigit:]][[:xdigit:]]", "hex_g0"))
+  assert_true(@glob.glob_match("[![:digit:]]*", "alpha"))
+  assert_false(@glob.glob_match("[![:digit:]]*", "7alpha"))
+}

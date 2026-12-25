@@ -83,3 +83,27 @@ test "jail_resolve prevents escape, NUL byte, and Windows device names" {
     }
   }
 }
+
+///|
+test "FsPath file_name, with_ext, with_file_name, starts_with, ends_with" {
+  let p = @path.FsPath::parse("/workspace/src/main.mbt")
+  assert_eq(p.file_name(), "main.mbt")
+  assert_eq(p.with_ext("wasm").to_posix_string(), "/workspace/src/main.wasm")
+  assert_eq(p.with_ext(".js").to_posix_string(), "/workspace/src/main.js")
+  assert_eq(p.with_ext("").to_posix_string(), "/workspace/src/main")
+  assert_eq(
+    p.with_file_name("lib.mbt").to_posix_string(),
+    "/workspace/src/lib.mbt",
+  )
+
+  // Hidden dotfile preserves leading dot on stem/with_ext
+  let dot = @path.FsPath::parse("/repo/.gitignore")
+  assert_eq(dot.with_ext("bak").to_posix_string(), "/repo/.gitignore.bak")
+  assert_eq(dot.with_ext("").to_posix_string(), "/repo/.gitignore")
+
+  // Structural prefix and suffix checks
+  assert_true(p.starts_with(@path.FsPath::parse("/workspace/src")))
+  assert_false(p.starts_with(@path.FsPath::parse("/workspace/sr")))
+  assert_true(p.ends_with(@path.FsPath::parse("src/main.mbt")))
+  assert_false(p.ends_with(@path.FsPath::parse("other/main.mbt")))
+}

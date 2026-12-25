@@ -21,6 +21,7 @@ pub impl Show for Decision
 
 type IgnoreMatcher
 pub fn IgnoreMatcher::add_lines(Self, StringView) -> Unit raise @glob.Refused
+pub fn IgnoreMatcher::add_scoped_lines(Self, StringView, StringView) -> Unit raise @glob.Refused
 pub fn IgnoreMatcher::decide(Self, StringView, is_dir? : Bool) -> Decision
 pub fn IgnoreMatcher::empty(case_insensitive? : Bool) -> Self
 pub fn IgnoreMatcher::is_ignored(Self, StringView, is_dir? : Bool) -> Bool

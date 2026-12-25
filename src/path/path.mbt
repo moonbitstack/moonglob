@@ -359,6 +359,129 @@ pub fn FsPath::basename(self : FsPath) -> String {
 }
 
 ///|
+/// Final path component (`std::path::Path::file_name` / `camino` alias of `basename`).
+pub fn FsPath::file_name(self : FsPath) -> String {
+  self.basename()
+}
+
+///|
+/// Return a copy of `self` with its final segment's extension replaced by `ext`
+/// (stripping any leading `.`, or removing the extension when `ext` is empty).
+/// Preserves leading dots on hidden files like `.gitignore`.
+pub fn FsPath::with_ext(
+  self : FsPath,
+  ext : StringView,
+) -> FsPath raise Refused {
+  check_no_nul(ext)
+  if self.segs.length() == 0 {
+    raise InvalidPath("cannot set extension on bare root path")
+  }
+  let raw_ext = ext.to_owned()
+  let clean_ext = if raw_ext.has_prefix(".") {
+    raw_ext[1:raw_ext.length()].to_owned()
+  } else {
+    raw_ext
+  }
+  for ch in clean_ext {
+    if is_sep(ch, self.flavor_val) {
+      raise InvalidPath("extension cannot contain path separator")
+    }
+  }
+  let name = self.basename()
+  if name == "." || name == ".." {
+    raise InvalidPath("cannot set extension on relative traversal segment")
+  }
+  let base_stem = self.stem()
+  let updated = if clean_ext == "" {
+    base_stem
+  } else {
+    base_stem + "." + clean_ext
+  }
+  let next_segs = self.segs.copy()
+  next_segs[next_segs.length() - 1] = updated
+  {
+    flavor_val: self.flavor_val,
+    root_val: self.root_val,
+    segs: next_segs,
+    trailing_sep: false,
+  }
+}
+
+///|
+/// Return a copy of `self` with its final path component replaced by `name`.
+pub fn FsPath::with_file_name(
+  self : FsPath,
+  name : StringView,
+) -> FsPath raise Refused {
+  check_no_nul(name)
+  let s = name.to_owned()
+  if s == "" || s == "." || s == ".." {
+    raise InvalidPath("invalid file name: \{s}")
+  }
+  for ch in s {
+    if is_sep(ch, self.flavor_val) {
+      raise InvalidPath("file name cannot contain path separator")
+    }
+  }
+  if self.flavor_val == Windows {
+    validate_windows_segment(s)
+  }
+  if self.segs.length() == 0 {
+    raise InvalidPath("cannot replace file name on bare root path")
+  }
+  let next_segs = self.segs.copy()
+  next_segs[next_segs.length() - 1] = s
+  {
+    flavor_val: self.flavor_val,
+    root_val: self.root_val,
+    segs: next_segs,
+    trailing_sep: false,
+  }
+}
+
+///|
+/// Structural segment-wise prefix check (`self` begins with normalized `base`).
+pub fn FsPath::starts_with(self : FsPath, base : FsPath) -> Bool {
+  let a = self.normalize()
+  let b = base.normalize()
+  if a.flavor_val != b.flavor_val || a.root_val != b.root_val {
+    return false
+  }
+  if b.segs.length() > a.segs.length() {
+    return false
+  }
+  for i in 0..<b.segs.length() {
+    if a.segs[i] != b.segs[i] {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// Structural segment-wise suffix check (`self` ends with normalized `child`).
+pub fn FsPath::ends_with(self : FsPath, child : FsPath) -> Bool {
+  let a = self.normalize()
+  let b = child.normalize()
+  if a.flavor_val != b.flavor_val {
+    return false
+  }
+  if b.root_val != None {
+    return a.root_val == b.root_val && a.segs == b.segs
+  }
+  if b.segs.length() > a.segs.length() {
+    return false
+  }
+  let offset = a.segs.length() - b.segs.length()
+  for i in 0..<b.segs.length() {
+    if a.segs[offset + i] != b.segs[i] {
+      return false
+    }
+  }
+  true
+}
+
+///|
 fn last_dot_in_basename(name : String) -> Int32? {
   let len = name.length()
   let mut found : Int32? = None

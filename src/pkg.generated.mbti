@@ -16,6 +16,8 @@ pub fn join_path(StringView, StringView, flavor? : @path.Flavor) -> String raise
 
 pub fn normalize_path(StringView, flavor? : @path.Flavor) -> String raise @path.Refused
 
+pub fn replace_ext(StringView, StringView, flavor? : @path.Flavor) -> String raise @path.Refused
+
 // Errors
 
 // Types and methods

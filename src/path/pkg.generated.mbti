@@ -32,7 +32,9 @@ pub impl Show for Flavor
 #derive(Eq, @debug.Debug)
 type FsPath
 pub fn FsPath::basename(Self) -> String
+pub fn FsPath::ends_with(Self, Self) -> Bool
 pub fn FsPath::ext(Self) -> String
+pub fn FsPath::file_name(Self) -> String
 pub fn FsPath::flavor(Self) -> Flavor
 pub fn FsPath::has_trailing_sep(Self) -> Bool
 pub fn FsPath::is_abs(Self) -> Bool
@@ -43,9 +45,12 @@ pub fn FsPath::parse(StringView, flavor? : Flavor) -> Self raise Refused
 pub fn FsPath::relative_to(Self, Self) -> Self raise Refused
 pub fn FsPath::root(Self) -> Root
 pub fn FsPath::segments(Self) -> ArrayView[String]
+pub fn FsPath::starts_with(Self, Self) -> Bool
 pub fn FsPath::stem(Self) -> String
 pub fn FsPath::to_native_string(Self) -> String
 pub fn FsPath::to_posix_string(Self) -> String
+pub fn FsPath::with_ext(Self, StringView) -> Self raise Refused
+pub fn FsPath::with_file_name(Self, StringView) -> Self raise Refused
 pub impl Show for FsPath
 
 #derive(Eq, @debug.Debug)

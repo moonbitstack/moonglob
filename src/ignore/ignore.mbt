@@ -26,6 +26,7 @@ priv struct Rule {
   line : Int32
   negated : Bool
   dir_only : Bool
+  scope : String
   glob : @glob.Glob
 }
 
@@ -129,6 +130,7 @@ fn compile_rule(
   raw_line : String,
   line_no : Int32,
   case_insensitive : Bool,
+  scope : String,
 ) -> Rule? raise @glob.Refused {
   let line = if raw_line.has_suffix("\r") {
     raw_line[0:raw_line.length() - 1].to_owned()
@@ -172,22 +174,34 @@ fn compile_rule(
     dot: true,
     literal_separator: true,
   })
-  Some({ line: line_no, negated, dir_only, glob, })
+  Some({ line: line_no, negated, dir_only, scope, glob, })
 }
 
 ///|
-/// Append rules parsed from additional `.gitignore` lines.
+/// Append rules parsed from additional `.gitignore` lines scoped to the root.
 pub fn IgnoreMatcher::add_lines(
   self : IgnoreMatcher,
   text : StringView,
 ) -> Unit raise @glob.Refused {
+  self.add_scoped_lines("", text)
+}
+
+///|
+/// Append `.gitignore` / `.moonignore` rules anchored to subdirectory `dir`
+/// (empty string means repository root), matching Git's nested ignore stacking.
+pub fn IgnoreMatcher::add_scoped_lines(
+  self : IgnoreMatcher,
+  dir : StringView,
+  text : StringView,
+) -> Unit raise @glob.Refused {
+  let scope = normalize_candidate(dir)
   let s = text.to_owned()
   let len = s.length()
   let mut start = 0
   for i in 0..<len {
     if s[i] == '\n' {
       let line = s[start:i].to_owned()
-      match compile_rule(line, self.next_line, self.case_insensitive) {
+      match compile_rule(line, self.next_line, self.case_insensitive, scope) {
         Some(rule) => self.rules.push(rule)
         None => ()
       }
@@ -197,7 +211,7 @@ pub fn IgnoreMatcher::add_lines(
   }
   if start < len {
     let line = s[start:len].to_owned()
-    match compile_rule(line, self.next_line, self.case_insensitive) {
+    match compile_rule(line, self.next_line, self.case_insensitive, scope) {
       Some(rule) => self.rules.push(rule)
       None => ()
     }
@@ -224,10 +238,23 @@ fn IgnoreMatcher::eval_single(
     if rule.dir_only && !is_dir {
       continue
     }
-    if rule.glob.matches(candidate) {
-      ignored = !rule.negated
-      matched_line = Some(rule.line)
-      negated = rule.negated
+    let rel_opt : String? = if rule.scope == "" {
+      Some(candidate)
+    } else {
+      let prefix = rule.scope + "/"
+      if candidate.has_prefix(prefix) {
+        Some(candidate[prefix.length():candidate.length()].to_owned())
+      } else {
+        None
+      }
+    }
+    match rel_opt {
+      Some(rel) if rule.glob.matches(rel) => {
+        ignored = !rule.negated
+        matched_line = Some(rule.line)
+        negated = rule.negated
+      }
+      _ => ()
     }
   }
   { ignored, matched_line, negated, }

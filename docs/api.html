@@ -94,6 +94,7 @@
 <a href="#moonglob-jail-resolve">fn jail_resolve</a>
 <a href="#moonglob-join-path">fn join_path</a>
 <a href="#moonglob-normalize-path">fn normalize_path</a>
+<a href="#moonglob-replace-ext">fn replace_ext</a>
 <a href="#moonglob-reexports">re-exports</a>
 </div>
 <div class="api-nav__group"><b><a href="#path-top" style="text-decoration:none;color:inherit">path</a></b>
@@ -101,7 +102,9 @@
 <a href="#path-flavor">Flavor</a>
 <a href="#path-fspath">FsPath</a>
 <a class="api-nav__sub" href="#path-fspath-basename">basename</a>
+<a class="api-nav__sub" href="#path-fspath-ends-with">ends_with</a>
 <a class="api-nav__sub" href="#path-fspath-ext">ext</a>
+<a class="api-nav__sub" href="#path-fspath-file-name">file_name</a>
 <a class="api-nav__sub" href="#path-fspath-flavor">flavor</a>
 <a class="api-nav__sub" href="#path-fspath-has-trailing-sep">has_trailing_sep</a>
 <a class="api-nav__sub" href="#path-fspath-is-abs">is_abs</a>
@@ -112,9 +115,12 @@
 <a class="api-nav__sub" href="#path-fspath-relative-to">relative_to</a>
 <a class="api-nav__sub" href="#path-fspath-root">root</a>
 <a class="api-nav__sub" href="#path-fspath-segments">segments</a>
+<a class="api-nav__sub" href="#path-fspath-starts-with">starts_with</a>
 <a class="api-nav__sub" href="#path-fspath-stem">stem</a>
 <a class="api-nav__sub" href="#path-fspath-to-native-string">to_native_string</a>
 <a class="api-nav__sub" href="#path-fspath-to-posix-string">to_posix_string</a>
+<a class="api-nav__sub" href="#path-fspath-with-ext">with_ext</a>
+<a class="api-nav__sub" href="#path-fspath-with-file-name">with_file_name</a>
 <a href="#path-root">Root</a>
 <a href="#path-jail-resolve">fn jail_resolve</a>
 <a href="#path-join-path">fn join_path</a>
@@ -140,6 +146,7 @@
 <a href="#ignore-decision">Decision</a>
 <a href="#ignore-ignorematcher">IgnoreMatcher</a>
 <a class="api-nav__sub" href="#ignore-ignorematcher-add-lines">add_lines</a>
+<a class="api-nav__sub" href="#ignore-ignorematcher-add-scoped-lines">add_scoped_lines</a>
 <a class="api-nav__sub" href="#ignore-ignorematcher-decide">decide</a>
 <a class="api-nav__sub" href="#ignore-ignorematcher-empty">empty</a>
 <a class="api-nav__sub" href="#ignore-ignorematcher-is-ignored">is_ignored</a>
@@ -173,6 +180,11 @@
 <div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">normalize_path</span></div>
 <pre class="sig"><code>pub fn normalize_path(StringView, flavor? : @path.Flavor) -&gt; String raise @path.Refused</code></pre>
 <p class="doc">Normalize a raw path string lexically under <code>flavor</code>.</p>
+</div>
+<div class="member" id="moonglob-replace-ext" data-api-item="replace_ext">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">replace_ext</span></div>
+<pre class="sig"><code>pub fn replace_ext(StringView, StringView, flavor? : @path.Flavor) -&gt; String raise @path.Refused</code></pre>
+<p class="doc">Replace or remove the file extension of <code>path</code> under <code>flavor</code>.</p>
 </div>
 <div class="api-section-title">Re-exported</div>
 <p class="api-pkg__intro">Reachable through this package; each item is documented in the package it comes from.</p>
@@ -215,10 +227,20 @@
 <pre class="sig"><code>pub fn FsPath::basename(Self) -&gt; String</code></pre>
 <p class="doc">Final path component, or empty string for a bare root.</p>
 </div>
+<div class="member" id="path-fspath-ends-with" data-api-item="FsPath::ends_with">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::ends_with</span></div>
+<pre class="sig"><code>pub fn FsPath::ends_with(Self, Self) -&gt; Bool</code></pre>
+<p class="doc">Structural segment-wise suffix check (<code>self</code> ends with normalized <code>child</code>).</p>
+</div>
 <div class="member" id="path-fspath-ext" data-api-item="FsPath::ext">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::ext</span></div>
 <pre class="sig"><code>pub fn FsPath::ext(Self) -&gt; String</code></pre>
 <p class="doc">Final extension excluding the leading <code>.</code>, or empty string when none exists.</p>
+</div>
+<div class="member" id="path-fspath-file-name" data-api-item="FsPath::file_name">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::file_name</span></div>
+<pre class="sig"><code>pub fn FsPath::file_name(Self) -&gt; String</code></pre>
+<p class="doc">Final path component (<code>std::path::Path::file_name</code> / <code>camino</code> alias of <code>basename</code>).</p>
 </div>
 <div class="member" id="path-fspath-flavor" data-api-item="FsPath::flavor">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::flavor</span></div>
@@ -270,6 +292,11 @@
 <pre class="sig"><code>pub fn FsPath::segments(Self) -&gt; ArrayView[String]</code></pre>
 <p class="doc">Immutable view of path segments.</p>
 </div>
+<div class="member" id="path-fspath-starts-with" data-api-item="FsPath::starts_with">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::starts_with</span></div>
+<pre class="sig"><code>pub fn FsPath::starts_with(Self, Self) -&gt; Bool</code></pre>
+<p class="doc">Structural segment-wise prefix check (<code>self</code> begins with normalized <code>base</code>).</p>
+</div>
 <div class="member" id="path-fspath-stem" data-api-item="FsPath::stem">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::stem</span></div>
 <pre class="sig"><code>pub fn FsPath::stem(Self) -&gt; String</code></pre>
@@ -284,6 +311,16 @@
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::to_posix_string</span></div>
 <pre class="sig"><code>pub fn FsPath::to_posix_string(Self) -&gt; String</code></pre>
 <p class="doc">Render the path using <code>/</code> separators regardless of flavor.</p>
+</div>
+<div class="member" id="path-fspath-with-ext" data-api-item="FsPath::with_ext">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::with_ext</span></div>
+<pre class="sig"><code>pub fn FsPath::with_ext(Self, StringView) -&gt; Self raise Refused</code></pre>
+<p class="doc">Return a copy of <code>self</code> with its final segment&#x27;s extension replaced by <code>ext</code> (stripping any leading <code>.</code>, or removing the extension when <code>ext</code> is empty). Preserves leading dots on hidden files like <code>.gitignore</code>.</p>
+</div>
+<div class="member" id="path-fspath-with-file-name" data-api-item="FsPath::with_file_name">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::with_file_name</span></div>
+<pre class="sig"><code>pub fn FsPath::with_file_name(Self, StringView) -&gt; Self raise Refused</code></pre>
+<p class="doc">Return a copy of <code>self</code> with its final path component replaced by <code>name</code>.</p>
 </div>
 </article>
 <article class="api-item" id="path-root" data-api-item="Root">
@@ -429,7 +466,12 @@
 <div class="member" id="ignore-ignorematcher-add-lines" data-api-item="IgnoreMatcher::add_lines">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::add_lines</span></div>
 <pre class="sig"><code>pub fn IgnoreMatcher::add_lines(Self, StringView) -&gt; Unit raise @glob.Refused</code></pre>
-<p class="doc">Append rules parsed from additional <code>.gitignore</code> lines.</p>
+<p class="doc">Append rules parsed from additional <code>.gitignore</code> lines scoped to the root.</p>
+</div>
+<div class="member" id="ignore-ignorematcher-add-scoped-lines" data-api-item="IgnoreMatcher::add_scoped_lines">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::add_scoped_lines</span></div>
+<pre class="sig"><code>pub fn IgnoreMatcher::add_scoped_lines(Self, StringView, StringView) -&gt; Unit raise @glob.Refused</code></pre>
+<p class="doc">Append <code>.gitignore</code> / <code>.moonignore</code> rules anchored to subdirectory <code>dir</code> (empty string means repository root), matching Git&#x27;s nested ignore stacking.</p>
 </div>
 <div class="member" id="ignore-ignorematcher-decide" data-api-item="IgnoreMatcher::decide">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::decide</span></div>

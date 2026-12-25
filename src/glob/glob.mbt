@@ -231,6 +231,21 @@ fn fold_class_pair(
 }
 
 ///|
+fn posix_class_items(name : String) -> Array[(Char, Char)]? {
+  match name {
+    "alpha" => Some([('A', 'Z'), ('a', 'z')])
+    "digit" => Some([('0', '9')])
+    "alnum" => Some([('0', '9'), ('A', 'Z'), ('a', 'z')])
+    "lower" => Some([('a', 'z')])
+    "upper" => Some([('A', 'Z')])
+    "xdigit" => Some([('0', '9'), ('A', 'F'), ('a', 'f')])
+    "space" => Some([(' ', ' '), ('\t', '\r')])
+    "blank" => Some([(' ', ' '), ('\t', '\t')])
+    _ => None
+  }
+}
+
+///|
 fn parse_char_class(
   chars : Array[Char],
   start_idx : Int32,
@@ -251,6 +266,28 @@ fn parse_char_class(
       return (Class(neg~, raw_items=items), i + 1)
     }
     first = false
+    // Support POSIX character classes such as [:digit:], [:alpha:], [:xdigit:].
+    if ch == '[' && i + 1 < len && chars[i + 1] == ':' {
+      let mut j = i + 2
+      while j + 1 < len && !(chars[j] == ':' && chars[j + 1] == ']') {
+        j = j + 1
+      }
+      if j + 1 < len && chars[j] == ':' && chars[j + 1] == ']' {
+        let cname = String::from_array(chars[i + 2:j])
+        match posix_class_items(cname) {
+          Some(pairs) => {
+            for p in pairs {
+              for fp in fold_class_pair(p.0, p.1, opts.case_insensitive) {
+                items.push(fp)
+              }
+            }
+            i = j + 2
+            continue
+          }
+          None => ()
+        }
+      }
+    }
     let cur = if ch == '\\' && i + 1 < len {
       i = i + 1
       chars[i]

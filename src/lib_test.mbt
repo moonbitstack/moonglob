@@ -13,4 +13,6 @@ test "facade end-to-end jail, glob, and gitignore workflow" {
   let ign = @moonglob.IgnoreMatcher::parse("target/\n*.log\n!keep.log\n")
   assert_true(ign.is_ignored("target/debug", is_dir=true))
   assert_false(ign.is_ignored("keep.log"))
+  assert_eq(@moonglob.replace_ext("src/lib.mbt", "js"), "src/lib.js")
+  assert_eq(@moonglob.replace_ext("src/lib.mbt", ""), "src/lib")
 }
