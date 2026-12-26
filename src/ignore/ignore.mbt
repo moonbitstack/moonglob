@@ -3,7 +3,7 @@
 
 ///|
 /// Outcome of evaluating a path against an `IgnoreMatcher`.
-#derive(Eq, Debug)
+#derive(Eq, Compare, Hash, Debug, ToJson, FromJson)
 pub(all) struct Decision {
   ignored : Bool // Whether the path is excluded by the active rules.
   matched_line : Int32? // 1-based source line of the last matching rule, or None.
@@ -170,11 +170,46 @@ fn compile_rule(
   let escaped = escape_gitignore_braces(clean_body)
   let glob_pat = if anchored { escaped } else { "**/" + escaped }
   let glob = @glob.Glob::compile(glob_pat, options={
+    ..@glob.Options::default(),
     case_insensitive,
     dot: true,
     literal_separator: true,
   })
   Some({ line: line_no, negated, dir_only, scope, glob, })
+}
+
+///|
+fn parse_rules_into(
+  out : Array[Rule],
+  start_line : Int32,
+  case_insensitive : Bool,
+  scope : String,
+  text : StringView,
+) -> Int32 raise @glob.Refused {
+  let s = text.to_owned()
+  let len = s.length()
+  let mut start = 0
+  let mut line_no = start_line
+  for i in 0..<len {
+    if s[i] == '\n' {
+      let line = s[start:i].to_owned()
+      match compile_rule(line, line_no, case_insensitive, scope) {
+        Some(rule) => out.push(rule)
+        None => ()
+      }
+      line_no = line_no + 1
+      start = i + 1
+    }
+  }
+  if start < len {
+    let line = s[start:len].to_owned()
+    match compile_rule(line, line_no, case_insensitive, scope) {
+      Some(rule) => out.push(rule)
+      None => ()
+    }
+    line_no = line_no + 1
+  }
+  line_no
 }
 
 ///|
@@ -195,28 +230,13 @@ pub fn IgnoreMatcher::add_scoped_lines(
   text : StringView,
 ) -> Unit raise @glob.Refused {
   let scope = normalize_candidate(dir)
-  let s = text.to_owned()
-  let len = s.length()
-  let mut start = 0
-  for i in 0..<len {
-    if s[i] == '\n' {
-      let line = s[start:i].to_owned()
-      match compile_rule(line, self.next_line, self.case_insensitive, scope) {
-        Some(rule) => self.rules.push(rule)
-        None => ()
-      }
-      self.next_line = self.next_line + 1
-      start = i + 1
-    }
-  }
-  if start < len {
-    let line = s[start:len].to_owned()
-    match compile_rule(line, self.next_line, self.case_insensitive, scope) {
-      Some(rule) => self.rules.push(rule)
-      None => ()
-    }
-    self.next_line = self.next_line + 1
-  }
+  self.next_line = parse_rules_into(
+    self.rules,
+    self.next_line,
+    self.case_insensitive,
+    scope,
+    text,
+  )
 }
 
 ///|
@@ -226,15 +246,16 @@ pub fn IgnoreMatcher::rule_count(self : IgnoreMatcher) -> Int32 {
 }
 
 ///|
-fn IgnoreMatcher::eval_single(
-  self : IgnoreMatcher,
+fn eval_rule_list(
+  rules : Array[Rule],
   candidate : String,
   is_dir : Bool,
+  init : Decision,
 ) -> Decision {
-  let mut ignored = false
-  let mut matched_line : Int32? = None
-  let mut negated = false
-  for rule in self.rules {
+  let mut ignored = init.ignored
+  let mut matched_line = init.matched_line
+  let mut negated = init.negated
+  for rule in rules {
     if rule.dir_only && !is_dir {
       continue
     }
@@ -258,6 +279,19 @@ fn IgnoreMatcher::eval_single(
     }
   }
   { ignored, matched_line, negated, }
+}
+
+///|
+fn IgnoreMatcher::eval_single(
+  self : IgnoreMatcher,
+  candidate : String,
+  is_dir : Bool,
+) -> Decision {
+  eval_rule_list(self.rules, candidate, is_dir, {
+    ignored: false,
+    matched_line: None,
+    negated: false,
+  })
 }
 
 ///|
@@ -292,7 +326,6 @@ pub fn IgnoreMatcher::decide(
   if norm == "" {
     return { ignored: false, matched_line: None, negated: false, }
   }
-  // Check strict ancestor prefixes as directories (`is_dir=true`).
   let len = norm.length()
   for i in 0..<len {
     if norm[i] == '/' {

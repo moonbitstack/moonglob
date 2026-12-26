@@ -91,17 +91,29 @@
       <div class="api-nav__head">Index of cuts</div>
 <div class="api-nav__group"><b><a href="#moonglob-top" style="text-decoration:none;color:inherit">moonglob</a></b>
 <a href="#moonglob-glob-match">fn glob_match</a>
+<a href="#moonglob-has-glob-meta">fn has_glob_meta</a>
+<a href="#moonglob-is-safe-archive-entry">fn is_safe_archive_entry</a>
 <a href="#moonglob-jail-resolve">fn jail_resolve</a>
 <a href="#moonglob-join-path">fn join_path</a>
 <a href="#moonglob-normalize-path">fn normalize_path</a>
+<a href="#moonglob-normalize-slashes">fn normalize_slashes</a>
 <a href="#moonglob-replace-ext">fn replace_ext</a>
+<a href="#moonglob-strip-prefix">fn strip_prefix</a>
+<a href="#moonglob-walk-virtual">fn walk_virtual</a>
+<a href="#moonglob-jail-options">let jail_options</a>
+<a href="#moonglob-options">let options</a>
 <a href="#moonglob-reexports">re-exports</a>
 </div>
 <div class="api-nav__group"><b><a href="#path-top" style="text-decoration:none;color:inherit">path</a></b>
 <a href="#path-refused">Refused</a>
+<a href="#path-component">Component</a>
 <a href="#path-flavor">Flavor</a>
 <a href="#path-fspath">FsPath</a>
+<a class="api-nav__sub" href="#path-fspath-ancestors">ancestors</a>
+<a class="api-nav__sub" href="#path-fspath-at">at</a>
 <a class="api-nav__sub" href="#path-fspath-basename">basename</a>
+<a class="api-nav__sub" href="#path-fspath-common-prefix">common_prefix</a>
+<a class="api-nav__sub" href="#path-fspath-components">components</a>
 <a class="api-nav__sub" href="#path-fspath-ends-with">ends_with</a>
 <a class="api-nav__sub" href="#path-fspath-ext">ext</a>
 <a class="api-nav__sub" href="#path-fspath-file-name">file_name</a>
@@ -117,33 +129,95 @@
 <a class="api-nav__sub" href="#path-fspath-segments">segments</a>
 <a class="api-nav__sub" href="#path-fspath-starts-with">starts_with</a>
 <a class="api-nav__sub" href="#path-fspath-stem">stem</a>
+<a class="api-nav__sub" href="#path-fspath-strip-prefix">strip_prefix</a>
 <a class="api-nav__sub" href="#path-fspath-to-native-string">to_native_string</a>
 <a class="api-nav__sub" href="#path-fspath-to-posix-string">to_posix_string</a>
 <a class="api-nav__sub" href="#path-fspath-with-ext">with_ext</a>
 <a class="api-nav__sub" href="#path-fspath-with-file-name">with_file_name</a>
+<a href="#path-jail">Jail</a>
+<a class="api-nav__sub" href="#path-jail-from-path">from_path</a>
+<a class="api-nav__sub" href="#path-jail-new">new</a>
+<a class="api-nav__sub" href="#path-jail-options">options</a>
+<a class="api-nav__sub" href="#path-jail-resolve">resolve</a>
+<a class="api-nav__sub" href="#path-jail-root">root</a>
+<a href="#path-jailoptions">JailOptions</a>
+<a class="api-nav__sub" href="#path-jailoptions-default">default</a>
+<a class="api-nav__sub" href="#path-jailoptions-resolve">resolve</a>
+<a href="#path-jailedpath">JailedPath</a>
+<a class="api-nav__sub" href="#path-jailedpath-full-path">full_path</a>
+<a class="api-nav__sub" href="#path-jailedpath-rel-path">rel_path</a>
+<a class="api-nav__sub" href="#path-jailedpath-to-native-string">to_native_string</a>
+<a class="api-nav__sub" href="#path-jailedpath-to-posix-string">to_posix_string</a>
 <a href="#path-root">Root</a>
+<a href="#path-is-safe-archive-entry">fn is_safe_archive_entry</a>
 <a href="#path-jail-resolve">fn jail_resolve</a>
 <a href="#path-join-path">fn join_path</a>
 <a href="#path-normalize-path">fn normalize_path</a>
+<a href="#path-normalize-slashes">fn normalize_slashes</a>
+<a href="#path-strip-prefix">fn strip_prefix</a>
+<a href="#path-jail-options">let jail_options</a>
 </div>
 <div class="api-nav__group"><b><a href="#glob-top" style="text-decoration:none;color:inherit">glob</a></b>
 <a href="#glob-refused">Refused</a>
+<a class="api-nav__sub" href="#glob-refused-diagnostic">diagnostic</a>
+<a href="#glob-diagnostic">Diagnostic</a>
+<a class="api-nav__sub" href="#glob-diagnostic-render">render</a>
 <a href="#glob-glob">Glob</a>
+<a class="api-nav__sub" href="#glob-glob-all">all</a>
+<a class="api-nav__sub" href="#glob-glob-any">any</a>
+<a class="api-nav__sub" href="#glob-glob-captures">captures</a>
 <a class="api-nav__sub" href="#glob-glob-compile">compile</a>
 <a class="api-nav__sub" href="#glob-glob-matches">matches</a>
+<a class="api-nav__sub" href="#glob-glob-not">not_</a>
+<a class="api-nav__sub" href="#glob-glob-options">options</a>
+<a class="api-nav__sub" href="#glob-glob-partition">partition</a>
 <a class="api-nav__sub" href="#glob-glob-pattern">pattern</a>
 <a class="api-nav__sub" href="#glob-glob-regex-source">regex_source</a>
+<a href="#glob-globcaptures">GlobCaptures</a>
+<a class="api-nav__sub" href="#glob-globcaptures-at">at</a>
+<a class="api-nav__sub" href="#glob-globcaptures-expand">expand</a>
+<a class="api-nav__sub" href="#glob-globcaptures-get">get</a>
+<a class="api-nav__sub" href="#glob-globcaptures-length">length</a>
+<a class="api-nav__sub" href="#glob-globcaptures-matched">matched</a>
+<a class="api-nav__sub" href="#glob-globcaptures-to-array">to_array</a>
 <a href="#glob-globset">GlobSet</a>
+<a class="api-nav__sub" href="#glob-globset-builder">builder</a>
 <a class="api-nav__sub" href="#glob-globset-compile">compile</a>
+<a class="api-nav__sub" href="#glob-globset-empty">empty</a>
+<a class="api-nav__sub" href="#glob-globset-is-empty">is_empty</a>
 <a class="api-nav__sub" href="#glob-globset-length">length</a>
 <a class="api-nav__sub" href="#glob-globset-matches">matches</a>
+<a class="api-nav__sub" href="#glob-globset-matches-all">matches_all</a>
 <a class="api-nav__sub" href="#glob-globset-matching-indices">matching_indices</a>
+<a href="#glob-globsetbuilder">GlobSetBuilder</a>
+<a class="api-nav__sub" href="#glob-globsetbuilder-add">add</a>
+<a class="api-nav__sub" href="#glob-globsetbuilder-add-pattern">add_pattern</a>
+<a class="api-nav__sub" href="#glob-globsetbuilder-build">build</a>
+<a class="api-nav__sub" href="#glob-globsetbuilder-length">length</a>
+<a class="api-nav__sub" href="#glob-globsetbuilder-new">new</a>
 <a href="#glob-options">Options</a>
 <a class="api-nav__sub" href="#glob-options-default">default</a>
+<a class="api-nav__sub" href="#glob-options-resolve">resolve</a>
+<a href="#glob-taggedglobset">TaggedGlobSet</a>
+<a class="api-nav__sub" href="#glob-taggedglobset-add-pattern">add_pattern</a>
+<a class="api-nav__sub" href="#glob-taggedglobset-add-tagged">add_tagged</a>
+<a class="api-nav__sub" href="#glob-taggedglobset-length">length</a>
+<a class="api-nav__sub" href="#glob-taggedglobset-matches">matches</a>
+<a class="api-nav__sub" href="#glob-taggedglobset-matching-indices">matching_indices</a>
+<a class="api-nav__sub" href="#glob-taggedglobset-matching-tags">matching_tags</a>
+<a class="api-nav__sub" href="#glob-taggedglobset-new">new</a>
 <a href="#glob-glob-match">fn glob_match</a>
+<a href="#glob-has-glob-meta">fn has_glob_meta</a>
+<a href="#glob-options">let options</a>
 </div>
 <div class="api-nav__group"><b><a href="#ignore-top" style="text-decoration:none;color:inherit">ignore</a></b>
 <a href="#ignore-decision">Decision</a>
+<a href="#ignore-filterchain">FilterChain</a>
+<a class="api-nav__sub" href="#ignore-filterchain-and-then">and_then</a>
+<a class="api-nav__sub" href="#ignore-filterchain-eval">eval</a>
+<a class="api-nav__sub" href="#ignore-filterchain-of">of</a>
+<a class="api-nav__sub" href="#ignore-filterchain-or-else">or_else</a>
+<a href="#ignore-filterverdict">FilterVerdict</a>
 <a href="#ignore-ignorematcher">IgnoreMatcher</a>
 <a class="api-nav__sub" href="#ignore-ignorematcher-add-lines">add_lines</a>
 <a class="api-nav__sub" href="#ignore-ignorematcher-add-scoped-lines">add_scoped_lines</a>
@@ -152,6 +226,25 @@
 <a class="api-nav__sub" href="#ignore-ignorematcher-is-ignored">is_ignored</a>
 <a class="api-nav__sub" href="#ignore-ignorematcher-parse">parse</a>
 <a class="api-nav__sub" href="#ignore-ignorematcher-rule-count">rule_count</a>
+<a href="#ignore-ignorestack">IgnoreStack</a>
+<a class="api-nav__sub" href="#ignore-ignorestack-decide">decide</a>
+<a class="api-nav__sub" href="#ignore-ignorestack-depth">depth</a>
+<a class="api-nav__sub" href="#ignore-ignorestack-empty">empty</a>
+<a class="api-nav__sub" href="#ignore-ignorestack-fork">fork</a>
+<a class="api-nav__sub" href="#ignore-ignorestack-is-ignored">is_ignored</a>
+<a class="api-nav__sub" href="#ignore-ignorestack-pop-dir">pop_dir</a>
+<a class="api-nav__sub" href="#ignore-ignorestack-push-dir">push_dir</a>
+<a class="api-nav__sub" href="#ignore-ignorestack-rule-count">rule_count</a>
+<a href="#ignore-overridedecision">OverrideDecision</a>
+<a href="#ignore-overridematcher">OverrideMatcher</a>
+<a class="api-nav__sub" href="#ignore-overridematcher-add">add</a>
+<a class="api-nav__sub" href="#ignore-overridematcher-add-ignore">add_ignore</a>
+<a class="api-nav__sub" href="#ignore-overridematcher-add-whitelist">add_whitelist</a>
+<a class="api-nav__sub" href="#ignore-overridematcher-decide">decide</a>
+<a class="api-nav__sub" href="#ignore-overridematcher-empty">empty</a>
+<a class="api-nav__sub" href="#ignore-overridematcher-rule-count">rule_count</a>
+<a href="#ignore-pathfilter">PathFilter</a>
+<a href="#ignore-walk-virtual">fn walk_virtual</a>
 </div>
     </nav>
     <div class="api-body">
@@ -165,6 +258,16 @@
 <div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">glob_match</span></div>
 <pre class="sig"><code>pub fn glob_match(StringView, StringView, options? : @glob.Options) -&gt; Bool raise @glob.Refused</code></pre>
 <p class="doc">One-shot convenience match for <code>pattern</code> against <code>candidate</code>.</p>
+</div>
+<div class="member" id="moonglob-has-glob-meta" data-api-item="has_glob_meta">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">has_glob_meta</span></div>
+<pre class="sig"><code>pub fn has_glob_meta(StringView) -&gt; Bool</code></pre>
+<p class="doc">Return <code>true</code> when <code>text</code> contains any unescaped glob metacharacter (<code>*</code>, <code>?</code>, <code>[</code>, <code>{</code>).</p>
+</div>
+<div class="member" id="moonglob-is-safe-archive-entry" data-api-item="is_safe_archive_entry">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">is_safe_archive_entry</span></div>
+<pre class="sig"><code>pub fn is_safe_archive_entry(StringView, options? : @path.JailOptions) -&gt; Bool</code></pre>
+<p class="doc">Check whether an archive entry path is safe to extract across POSIX and Windows targets.</p>
 </div>
 <div class="member" id="moonglob-jail-resolve" data-api-item="jail_resolve">
 <div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">jail_resolve</span></div>
@@ -181,14 +284,32 @@
 <pre class="sig"><code>pub fn normalize_path(StringView, flavor? : @path.Flavor) -&gt; String raise @path.Refused</code></pre>
 <p class="doc">Normalize a raw path string lexically under <code>flavor</code>.</p>
 </div>
+<div class="member" id="moonglob-normalize-slashes" data-api-item="normalize_slashes">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">normalize_slashes</span></div>
+<pre class="sig"><code>pub fn normalize_slashes(StringView) -&gt; String</code></pre>
+<p class="doc">Replace backslashes with <code>/</code> and collapse repeated slashes into single <code>/</code>.</p>
+</div>
 <div class="member" id="moonglob-replace-ext" data-api-item="replace_ext">
 <div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">replace_ext</span></div>
 <pre class="sig"><code>pub fn replace_ext(StringView, StringView, flavor? : @path.Flavor) -&gt; String raise @path.Refused</code></pre>
 <p class="doc">Replace or remove the file extension of <code>path</code> under <code>flavor</code>.</p>
 </div>
+<div class="member" id="moonglob-strip-prefix" data-api-item="strip_prefix">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">strip_prefix</span></div>
+<pre class="sig"><code>pub fn strip_prefix(StringView, StringView, flavor? : @path.Flavor) -&gt; String? raise @path.Refused</code></pre>
+<p class="doc">Strip normalized <code>base</code> prefix from <code>path</code> under <code>flavor</code>, returning <code>None</code> if <code>path</code> is outside <code>base</code>.</p>
+</div>
+<div class="member" id="moonglob-walk-virtual" data-api-item="walk_virtual">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">walk_virtual</span></div>
+<pre class="sig"><code>pub fn[N] walk_virtual(@path.FsPath, (@path.FsPath) -&gt; Array[(String, Bool, N)], &amp;@ignore.PathFilter) -&gt; Iter[(@path.FsPath, N)]</code></pre>
+<p class="doc">Traverse a virtual directory tree without filesystem I/O, pruning any directory subtree for which <code>filter</code> returns <code>Deny</code> before invoking <code>list_children</code>.</p>
+</div>
+<div class="api-section-title">Values</div>
+<div class="member" id="moonglob-jail-options" data-api-item="jail_options"><div class="member__bar"><span class="kind kind--value">let</span><span class="member__name">jail_options</span></div><pre class="sig"><code>pub let jail_options : @path.JailOptions</code></pre></div>
+<div class="member" id="moonglob-options" data-api-item="options"><div class="member__bar"><span class="kind kind--value">let</span><span class="member__name">options</span></div><pre class="sig"><code>pub let options : @glob.Options</code></pre></div>
 <div class="api-section-title">Re-exported</div>
 <p class="api-pkg__intro">Reachable through this package; each item is documented in the package it comes from.</p>
-<div class="member" id="moonglob-reexports" data-api-item="reexports"><ul class="using-lines"><li><pre class="sig"><code>pub using @ignore {type Decision}</code></pre></li><li><pre class="sig"><code>pub using @path {type Flavor}</code></pre></li><li><pre class="sig"><code>pub using @path {type FsPath}</code></pre></li><li><pre class="sig"><code>pub using @glob {type Glob}</code></pre></li><li><pre class="sig"><code>pub using @glob {type GlobSet}</code></pre></li><li><pre class="sig"><code>pub using @ignore {type IgnoreMatcher}</code></pre></li><li><pre class="sig"><code>pub using @glob {type Options}</code></pre></li><li><pre class="sig"><code>pub using @path {type Root}</code></pre></li></ul></div>
+<div class="member" id="moonglob-reexports" data-api-item="reexports"><ul class="using-lines"><li><pre class="sig"><code>pub using @path {type Component}</code></pre></li><li><pre class="sig"><code>pub using @ignore {type Decision}</code></pre></li><li><pre class="sig"><code>pub using @glob {type Diagnostic}</code></pre></li><li><pre class="sig"><code>pub using @ignore {type FilterChain}</code></pre></li><li><pre class="sig"><code>pub using @ignore {type FilterVerdict}</code></pre></li><li><pre class="sig"><code>pub using @path {type Flavor}</code></pre></li><li><pre class="sig"><code>pub using @path {type FsPath}</code></pre></li><li><pre class="sig"><code>pub using @glob {type Glob}</code></pre></li><li><pre class="sig"><code>pub using @glob {type GlobCaptures}</code></pre></li><li><pre class="sig"><code>pub using @glob {type GlobSet}</code></pre></li><li><pre class="sig"><code>pub using @glob {type GlobSetBuilder}</code></pre></li><li><pre class="sig"><code>pub using @ignore {type IgnoreMatcher}</code></pre></li><li><pre class="sig"><code>pub using @ignore {type IgnoreStack}</code></pre></li><li><pre class="sig"><code>pub using @path {type Jail}</code></pre></li><li><pre class="sig"><code>pub using @path {type JailOptions}</code></pre></li><li><pre class="sig"><code>pub using @path {type JailedPath}</code></pre></li><li><pre class="sig"><code>pub using @glob {type Options}</code></pre></li><li><pre class="sig"><code>pub using @ignore {type OverrideDecision}</code></pre></li><li><pre class="sig"><code>pub using @ignore {type OverrideMatcher}</code></pre></li><li><pre class="sig"><code>pub using @path {type Root}</code></pre></li><li><pre class="sig"><code>pub using @glob {type TaggedGlobSet}</code></pre></li><li><pre class="sig"><code>pub using @ignore {trait PathFilter}</code></pre></li></ul></div>
 </section>
 <section class="api-pkg" id="path-top">
 <span class="api-pkg__path">moonbitstack/moonglob/path</span>
@@ -207,6 +328,18 @@
 <ul class="impl-list"><li>impl Show</li></ul>
 </article>
 <div class="api-section-title">Types</div>
+<article class="api-item" id="path-component" data-api-item="Component">
+<div class="api-item__head"><span class="kind kind--type">enum</span><span class="api-item__name">Component</span></div>
+<pre class="sig"><code>pub(all) enum Component {
+  RootDir(Root)
+  CurDir
+  ParentDir
+  Normal(String)
+}</code></pre>
+<p class="doc">Structural component yielded by <code>FsPath::components</code>.</p>
+<dl class="fields"><dt><code>RootDir(Root)</code></dt><dd>Anchored path root (`PosixRoot`, `Drive`, or `Unc`).</dd><dt><code>CurDir</code></dt><dd>Current directory segment `.`.</dd><dt><code>ParentDir</code></dt><dd>Parent directory segment `..`.</dd><dt><code>Normal(String)</code></dt><dd>Ordinary path segment.</dd></dl>
+<ul class="impl-list"><li>impl Show</li></ul>
+</article>
 <article class="api-item" id="path-flavor" data-api-item="Flavor">
 <div class="api-item__head"><span class="kind kind--type">enum</span><span class="api-item__name">Flavor</span></div>
 <pre class="sig"><code>pub(all) enum Flavor {
@@ -222,10 +355,30 @@
 <pre class="sig"><code>type FsPath</code></pre>
 <p class="doc">Immutable parsed path value with structural normalization and formatting.</p>
 <ul class="impl-list"><li>impl Show</li></ul>
+<div class="member" id="path-fspath-ancestors" data-api-item="FsPath::ancestors">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::ancestors</span></div>
+<pre class="sig"><code>pub fn FsPath::ancestors(Self) -&gt; Iter[Self]</code></pre>
+<p class="doc">Lazily iterate over <code>self.normalize()</code> and each successive <code>parent()</code> up to the root.</p>
+</div>
+<div class="member" id="path-fspath-at" data-api-item="FsPath::at">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::at</span></div>
+<pre class="sig"><code>pub fn FsPath::at(Self, Int32) -&gt; String</code></pre>
+<p class="doc">Return the path segment at <code>index</code> (supports <code>path[i]</code> indexing).</p>
+</div>
 <div class="member" id="path-fspath-basename" data-api-item="FsPath::basename">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::basename</span></div>
 <pre class="sig"><code>pub fn FsPath::basename(Self) -&gt; String</code></pre>
 <p class="doc">Final path component, or empty string for a bare root.</p>
+</div>
+<div class="member" id="path-fspath-common-prefix" data-api-item="FsPath::common_prefix">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::common_prefix</span></div>
+<pre class="sig"><code>pub fn FsPath::common_prefix(Self, Self) -&gt; Self?</code></pre>
+<p class="doc">Deepest normalized prefix shared by <code>self</code> and <code>other</code> when flavor and root match.</p>
+</div>
+<div class="member" id="path-fspath-components" data-api-item="FsPath::components">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::components</span></div>
+<pre class="sig"><code>pub fn FsPath::components(Self) -&gt; Iter[Component]</code></pre>
+<p class="doc">Lazily iterate over structural <code>Component</code> values (optional root followed by segments).</p>
 </div>
 <div class="member" id="path-fspath-ends-with" data-api-item="FsPath::ends_with">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::ends_with</span></div>
@@ -302,6 +455,11 @@
 <pre class="sig"><code>pub fn FsPath::stem(Self) -&gt; String</code></pre>
 <p class="doc">Basename without its final extension (leading dot on hidden files stays intact).</p>
 </div>
+<div class="member" id="path-fspath-strip-prefix" data-api-item="FsPath::strip_prefix">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::strip_prefix</span></div>
+<pre class="sig"><code>pub fn FsPath::strip_prefix(Self, Self) -&gt; Self?</code></pre>
+<p class="doc">Strip normalized <code>base</code> from normalized <code>self</code>, returning the relative remainder.</p>
+</div>
 <div class="member" id="path-fspath-to-native-string" data-api-item="FsPath::to_native_string">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FsPath::to_native_string</span></div>
 <pre class="sig"><code>pub fn FsPath::to_native_string(Self) -&gt; String</code></pre>
@@ -323,6 +481,85 @@
 <p class="doc">Return a copy of <code>self</code> with its final path component replaced by <code>name</code>.</p>
 </div>
 </article>
+<article class="api-item" id="path-jail" data-api-item="Jail">
+<div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">Jail</span></div>
+<pre class="sig"><code>type Jail</code></pre>
+<p class="doc">Opaque lexical sandbox capability rooted at a trusted directory.</p>
+<div class="member" id="path-jail-from-path" data-api-item="Jail::from_path">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Jail::from_path</span></div>
+<pre class="sig"><code>pub fn Jail::from_path(FsPath, options? : JailOptions) -&gt; Self</code></pre>
+<p class="doc">Construct a lexical sandbox <code>Jail</code> from an existing <code>FsPath</code>.</p>
+</div>
+<div class="member" id="path-jail-new" data-api-item="Jail::new">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Jail::new</span></div>
+<pre class="sig"><code>pub fn Jail::new(StringView, flavor? : Flavor, options? : JailOptions) -&gt; Self raise Refused</code></pre>
+<p class="doc">Construct a lexical sandbox <code>Jail</code> rooted at <code>root</code> under <code>flavor</code> and <code>options</code>.</p>
+</div>
+<div class="member" id="path-jail-options" data-api-item="Jail::options">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Jail::options</span></div>
+<pre class="sig"><code>pub fn Jail::options(Self) -&gt; JailOptions</code></pre>
+<p class="doc">Active <code>JailOptions</code> enforced by this <code>Jail</code>.</p>
+</div>
+<div class="member" id="path-jail-resolve" data-api-item="Jail::resolve">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Jail::resolve</span></div>
+<pre class="sig"><code>pub fn Jail::resolve(Self, StringView) -&gt; JailedPath raise Refused</code></pre>
+<p class="doc">Validate <code>untrusted</code> against this <code>Jail</code> and return an unforgeable <code>JailedPath</code>.</p>
+</div>
+<div class="member" id="path-jail-root" data-api-item="Jail::root">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Jail::root</span></div>
+<pre class="sig"><code>pub fn Jail::root(Self) -&gt; FsPath</code></pre>
+<p class="doc">Normalized root path guarded by this <code>Jail</code>.</p>
+</div>
+</article>
+<article class="api-item" id="path-jailoptions" data-api-item="JailOptions">
+<div class="api-item__head"><span class="kind kind--type">struct</span><span class="api-item__name">JailOptions</span></div>
+<pre class="sig"><code>pub(all) struct JailOptions {
+  max_depth : Int32
+  max_path_bytes : Int32
+  max_segment_bytes : Int32
+  portable_windows_guard : Bool
+  unicode_nfc : Bool
+}</code></pre>
+<p class="doc">Security and portability knobs for lexical sandbox resolution.</p>
+<dl class="fields"><dt><code>max_depth : Int32</code></dt><dd>Maximum permitted segment depth inside the jail (`0` disables the cap).</dd><dt><code>max_path_bytes : Int32</code></dt><dd>Maximum UTF-8 byte length of the resolved relative path (`0` disables the cap).</dd><dt><code>max_segment_bytes : Int32</code></dt><dd>Maximum UTF-8 byte length of a single segment (`0` disables the cap).</dd><dt><code>portable_windows_guard : Bool</code></dt><dd>Reject Windows device names, NTFS ADS colons, backslashes, and trailing dots/spaces even on Posix jails.</dd><dt><code>unicode_nfc : Bool</code></dt><dd>Normalize segments to Unicode NFC via `@moonucd` before safety validation and output.</dd></dl>
+<ul class="impl-list"><li>impl Default, @moonknob.Mergeable</li></ul>
+<div class="member" id="path-jailoptions-default" data-api-item="JailOptions::default">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">JailOptions::default</span></div>
+<pre class="sig"><code>pub fn JailOptions::default() -&gt; Self</code></pre>
+<p class="doc">Default hardened <code>JailOptions</code> preset.</p>
+</div>
+<div class="member" id="path-jailoptions-resolve" data-api-item="JailOptions::resolve">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">JailOptions::resolve</span></div>
+<pre class="sig"><code>pub fn JailOptions::resolve(config? : Self, max_depth? : Int32, max_path_bytes? : Int32, max_segment_bytes? : Int32, portable_windows_guard? : Bool, unicode_nfc? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</code></pre>
+<p class="doc">Resolve a <code>JailOptions</code> record through <code>@moonknob.Merge</code> (<code>Preset &lt; Config &lt; Flat</code>).</p>
+</div>
+</article>
+<article class="api-item" id="path-jailedpath" data-api-item="JailedPath">
+<div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">JailedPath</span></div>
+<pre class="sig"><code>type JailedPath</code></pre>
+<p class="doc">Unforgeable witness of an untrusted path verified to stay strictly within a <code>Jail</code>.</p>
+<ul class="impl-list"><li>impl Show</li></ul>
+<div class="member" id="path-jailedpath-full-path" data-api-item="JailedPath::full_path">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">JailedPath::full_path</span></div>
+<pre class="sig"><code>pub fn JailedPath::full_path(Self) -&gt; FsPath</code></pre>
+<p class="doc">Verified full path anchored at the <code>Jail</code> root.</p>
+</div>
+<div class="member" id="path-jailedpath-rel-path" data-api-item="JailedPath::rel_path">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">JailedPath::rel_path</span></div>
+<pre class="sig"><code>pub fn JailedPath::rel_path(Self) -&gt; FsPath</code></pre>
+<p class="doc">Verified path relative to the <code>Jail</code> root.</p>
+</div>
+<div class="member" id="path-jailedpath-to-native-string" data-api-item="JailedPath::to_native_string">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">JailedPath::to_native_string</span></div>
+<pre class="sig"><code>pub fn JailedPath::to_native_string(Self) -&gt; String</code></pre>
+<p class="doc">Render the verified full path using native separators for its flavor.</p>
+</div>
+<div class="member" id="path-jailedpath-to-posix-string" data-api-item="JailedPath::to_posix_string">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">JailedPath::to_posix_string</span></div>
+<pre class="sig"><code>pub fn JailedPath::to_posix_string(Self) -&gt; String</code></pre>
+<p class="doc">Render the verified full path using <code>/</code> separators.</p>
+</div>
+</article>
 <article class="api-item" id="path-root" data-api-item="Root">
 <div class="api-item__head"><span class="kind kind--type">enum</span><span class="api-item__name">Root</span></div>
 <pre class="sig"><code>pub(all) enum Root {
@@ -336,6 +573,11 @@
 <ul class="impl-list"><li>impl Show</li></ul>
 </article>
 <div class="api-section-title">Functions</div>
+<div class="member" id="path-is-safe-archive-entry" data-api-item="is_safe_archive_entry">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">is_safe_archive_entry</span></div>
+<pre class="sig"><code>pub fn is_safe_archive_entry(StringView, options? : JailOptions) -&gt; Bool</code></pre>
+<p class="doc">Check whether an archive entry path is safe to extract across POSIX and Windows targets.</p>
+</div>
 <div class="member" id="path-jail-resolve" data-api-item="jail_resolve">
 <div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">jail_resolve</span></div>
 <pre class="sig"><code>pub fn jail_resolve(StringView, StringView, flavor? : Flavor) -&gt; String raise Refused</code></pre>
@@ -351,6 +593,18 @@
 <pre class="sig"><code>pub fn normalize_path(StringView, flavor? : Flavor) -&gt; String raise Refused</code></pre>
 <p class="doc">Normalize a raw path string lexically under <code>flavor</code>.</p>
 </div>
+<div class="member" id="path-normalize-slashes" data-api-item="normalize_slashes">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">normalize_slashes</span></div>
+<pre class="sig"><code>pub fn normalize_slashes(StringView) -&gt; String</code></pre>
+<p class="doc">Replace backslashes with <code>/</code> and collapse repeated slashes into single <code>/</code>.</p>
+</div>
+<div class="member" id="path-strip-prefix" data-api-item="strip_prefix">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">strip_prefix</span></div>
+<pre class="sig"><code>pub fn strip_prefix(StringView, StringView, flavor? : Flavor) -&gt; String? raise Refused</code></pre>
+<p class="doc">Strip normalized <code>base</code> prefix from <code>path</code> under <code>flavor</code>, returning <code>None</code> if <code>path</code> is outside <code>base</code>.</p>
+</div>
+<div class="api-section-title">Values</div>
+<div class="member" id="path-jail-options" data-api-item="jail_options"><div class="member__bar"><span class="kind kind--value">let</span><span class="member__name">jail_options</span></div><pre class="sig"><code>pub let jail_options : JailOptions</code></pre><p class="doc">Library preset for <code>JailOptions</code>: 128 depth, 4096 path bytes, 255 segment bytes, portable Windows guard enabled, Unicode NFC off by default.</p></div>
 </section>
 <section class="api-pkg" id="glob-top">
 <span class="api-pkg__path">moonbitstack/moonglob/glob</span>
@@ -365,16 +619,53 @@
   InvalidRange(String)
   EmptyPattern
   InvalidRegex(String)
+  Exceeded(limit~ : Int32, got~ : Int32)
 }</code></pre>
 <p class="doc">Why a glob pattern failed to compile.</p>
-<dl class="fields"><dt><code>UnclosedClass(Int32)</code></dt><dd>Character class `[` lacked a closing `]`.</dd><dt><code>UnclosedAlternation(Int32)</code></dt><dd>Brace alternation `{` lacked a closing `}`.</dd><dt><code>InvalidRange(String)</code></dt><dd>Character range inside `[...]` had inverted endpoints.</dd><dt><code>EmptyPattern</code></dt><dd>An empty glob pattern cannot be compiled.</dd><dt><code>InvalidRegex(String)</code></dt><dd>Underlying finite-automaton compilation rejected the lowered pattern.</dd></dl>
+<dl class="fields"><dt><code>UnclosedClass(Int32)</code></dt><dd>Character class `[` lacked a closing `]`.</dd><dt><code>UnclosedAlternation(Int32)</code></dt><dd>Brace alternation `{` lacked a closing `}`.</dd><dt><code>InvalidRange(String)</code></dt><dd>Character range inside `[...]` had inverted endpoints.</dd><dt><code>EmptyPattern</code></dt><dd>An empty glob pattern cannot be compiled.</dd><dt><code>InvalidRegex(String)</code></dt><dd>Underlying finite-automaton compilation rejected the lowered pattern.</dd><dt><code>Exceeded(limit~ : Int32, got~ : Int32)</code></dt><dd>Brace alternation expansion exceeded `Options::max_alternations`.</dd></dl>
 <ul class="impl-list"><li>impl Show</li></ul>
+<div class="member" id="glob-refused-diagnostic" data-api-item="Refused::diagnostic">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Refused::diagnostic</span></div>
+<pre class="sig"><code>pub fn Refused::diagnostic(Self, StringView) -&gt; Diagnostic</code></pre>
+<p class="doc">Convert a <code>Refused</code> compilation error into a column-span <code>Diagnostic</code> for <code>pattern</code>.</p>
+</div>
 </article>
 <div class="api-section-title">Types</div>
+<article class="api-item" id="glob-diagnostic" data-api-item="Diagnostic">
+<div class="api-item__head"><span class="kind kind--type">struct</span><span class="api-item__name">Diagnostic</span></div>
+<pre class="sig"><code>pub(all) struct Diagnostic {
+  start : Int32
+  stop : Int32
+  message : String
+}</code></pre>
+<p class="doc">Structured column-span compile diagnostic derived from a <code>Refused</code> error.</p>
+<dl class="fields"><dt><code>start : Int32</code></dt><dd>0-based inclusive start column in the glob pattern.</dd><dt><code>stop : Int32</code></dt><dd>0-based exclusive end column in the glob pattern.</dd><dt><code>message : String</code></dt><dd>Human-readable compile failure explanation.</dd></dl>
+<ul class="impl-list"><li>impl Show</li></ul>
+<div class="member" id="glob-diagnostic-render" data-api-item="Diagnostic::render">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Diagnostic::render</span></div>
+<pre class="sig"><code>pub fn Diagnostic::render(Self, StringView) -&gt; String</code></pre>
+<p class="doc">Render a caret-annotated diagnostic snippet pointing at <code>[start, stop)</code> in <code>pattern</code>.</p>
+</div>
+</article>
 <article class="api-item" id="glob-glob" data-api-item="Glob">
 <div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">Glob</span></div>
 <pre class="sig"><code>type Glob</code></pre>
 <p class="doc">Compiled glob pattern backed by a linear-time <code>@moonregex.Pattern</code>.</p>
+<div class="member" id="glob-glob-all" data-api-item="Glob::all">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::all</span></div>
+<pre class="sig"><code>pub fn Glob::all(ArrayView[Self]) -&gt; Self</code></pre>
+<p class="doc">Boolean AND combinator matching a path only if every glob in <code>globs</code> matches.</p>
+</div>
+<div class="member" id="glob-glob-any" data-api-item="Glob::any">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::any</span></div>
+<pre class="sig"><code>pub fn Glob::any(ArrayView[Self]) -&gt; Self</code></pre>
+<p class="doc">Boolean OR combinator matching a path if any glob in <code>globs</code> matches.</p>
+</div>
+<div class="member" id="glob-glob-captures" data-api-item="Glob::captures">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::captures</span></div>
+<pre class="sig"><code>pub fn Glob::captures(Self, StringView) -&gt; GlobCaptures?</code></pre>
+<p class="doc">Match <code>candidate</code> and extract each wildcard (<code>*</code>, <code>**</code>, <code>?</code>, <code>[...]</code>, <code>{a,b}</code>) into <code>GlobCaptures</code>.</p>
+</div>
 <div class="member" id="glob-glob-compile" data-api-item="Glob::compile">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::compile</span></div>
 <pre class="sig"><code>pub fn Glob::compile(StringView, options? : Options) -&gt; Self raise Refused</code></pre>
@@ -384,6 +675,21 @@
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::matches</span></div>
 <pre class="sig"><code>pub fn Glob::matches(Self, StringView) -&gt; Bool</code></pre>
 <p class="doc">Test whether <code>candidate</code> matches the compiled glob in full.</p>
+</div>
+<div class="member" id="glob-glob-not" data-api-item="Glob::not_">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::not_</span></div>
+<pre class="sig"><code>pub fn Glob::not_(Self) -&gt; Self</code></pre>
+<p class="doc">Boolean NOT combinator matching a path if and only if <code>self</code> does not match.</p>
+</div>
+<div class="member" id="glob-glob-options" data-api-item="Glob::options">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::options</span></div>
+<pre class="sig"><code>pub fn Glob::options(Self) -&gt; Options</code></pre>
+<p class="doc">Options active on this compiled glob.</p>
+</div>
+<div class="member" id="glob-glob-partition" data-api-item="Glob::partition">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::partition</span></div>
+<pre class="sig"><code>pub fn Glob::partition(Self) -&gt; (@path.FsPath, Self)</code></pre>
+<p class="doc">Split <code>self</code> into its deepest invariant static directory prefix and the remaining <code>Glob</code>.</p>
 </div>
 <div class="member" id="glob-glob-pattern" data-api-item="Glob::pattern">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Glob::pattern</span></div>
@@ -396,14 +702,66 @@
 <p class="doc">Regular expression lowered from this glob pattern.</p>
 </div>
 </article>
+<article class="api-item" id="glob-globcaptures" data-api-item="GlobCaptures">
+<div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">GlobCaptures</span></div>
+<pre class="sig"><code>type GlobCaptures</code></pre>
+<p class="doc">Wildcard capture groups extracted from a successful <code>Glob::captures</code> match.</p>
+<ul class="impl-list"><li>impl Show</li></ul>
+<div class="member" id="glob-globcaptures-at" data-api-item="GlobCaptures::at">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobCaptures::at</span></div>
+<pre class="sig"><code>pub fn GlobCaptures::at(Self, Int32) -&gt; String</code></pre>
+<p class="doc">Return capture group <code>index</code> (<code>0</code> is the full match; <code>1..n</code> are wildcard captures).</p>
+</div>
+<div class="member" id="glob-globcaptures-expand" data-api-item="GlobCaptures::expand">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobCaptures::expand</span></div>
+<pre class="sig"><code>pub fn GlobCaptures::expand(Self, StringView) -&gt; String</code></pre>
+<p class="doc">Rewrite <code>template</code> by substituting <code>$0..$n</code>, <code>${n}</code>, and <code>$$</code> (literal <code>$</code>).</p>
+</div>
+<div class="member" id="glob-globcaptures-get" data-api-item="GlobCaptures::get">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobCaptures::get</span></div>
+<pre class="sig"><code>pub fn GlobCaptures::get(Self, Int32) -&gt; String?</code></pre>
+<p class="doc">Safely look up capture group <code>index</code>, returning <code>None</code> if out of bounds.</p>
+</div>
+<div class="member" id="glob-globcaptures-length" data-api-item="GlobCaptures::length">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobCaptures::length</span></div>
+<pre class="sig"><code>pub fn GlobCaptures::length(Self) -&gt; Int32</code></pre>
+<p class="doc">Total number of capture slots including slot <code>0</code> (the full matched path).</p>
+</div>
+<div class="member" id="glob-globcaptures-matched" data-api-item="GlobCaptures::matched">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobCaptures::matched</span></div>
+<pre class="sig"><code>pub fn GlobCaptures::matched(Self) -&gt; String</code></pre>
+<p class="doc">The full normalized candidate string matched by the glob (group <code>0</code>).</p>
+</div>
+<div class="member" id="glob-globcaptures-to-array" data-api-item="GlobCaptures::to_array">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobCaptures::to_array</span></div>
+<pre class="sig"><code>pub fn GlobCaptures::to_array(Self) -&gt; Array[String]</code></pre>
+<p class="doc">Copy all capture strings (<code>groups[0..length]</code>) into an owned array.</p>
+</div>
+</article>
 <article class="api-item" id="glob-globset" data-api-item="GlobSet">
 <div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">GlobSet</span></div>
 <pre class="sig"><code>type GlobSet</code></pre>
 <p class="doc">Set of compiled globs matched independently over candidate paths.</p>
+<p class="doc">Patterns are partitioned into literal, extension, basename, and static-prefix hash buckets alongside a single-pass union finite automaton (<code>@moonregex/set</code>).</p>
+<div class="member" id="glob-globset-builder" data-api-item="GlobSet::builder">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::builder</span></div>
+<pre class="sig"><code>pub fn GlobSet::builder() -&gt; GlobSetBuilder</code></pre>
+<p class="doc">Return a fresh <code>GlobSetBuilder</code>.</p>
+</div>
 <div class="member" id="glob-globset-compile" data-api-item="GlobSet::compile">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::compile</span></div>
 <pre class="sig"><code>pub fn GlobSet::compile(ArrayView[String], options? : Options) -&gt; Self raise Refused</code></pre>
 <p class="doc">Compile multiple patterns into a batch <code>GlobSet</code>.</p>
+</div>
+<div class="member" id="glob-globset-empty" data-api-item="GlobSet::empty">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::empty</span></div>
+<pre class="sig"><code>pub fn GlobSet::empty() -&gt; Self</code></pre>
+<p class="doc">Construct an empty <code>GlobSet</code> matching no candidates.</p>
+</div>
+<div class="member" id="glob-globset-is-empty" data-api-item="GlobSet::is_empty">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::is_empty</span></div>
+<pre class="sig"><code>pub fn GlobSet::is_empty(Self) -&gt; Bool</code></pre>
+<p class="doc">Whether the set contains zero patterns.</p>
 </div>
 <div class="member" id="glob-globset-length" data-api-item="GlobSet::length">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::length</span></div>
@@ -415,10 +773,45 @@
 <pre class="sig"><code>pub fn GlobSet::matches(Self, StringView) -&gt; Bool</code></pre>
 <p class="doc">Whether any pattern in the set matches <code>candidate</code>.</p>
 </div>
+<div class="member" id="glob-globset-matches-all" data-api-item="GlobSet::matches_all">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::matches_all</span></div>
+<pre class="sig"><code>pub fn GlobSet::matches_all(Self, StringView) -&gt; Bool</code></pre>
+<p class="doc">Whether every pattern in the set matches <code>candidate</code>.</p>
+</div>
 <div class="member" id="glob-globset-matching-indices" data-api-item="GlobSet::matching_indices">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSet::matching_indices</span></div>
 <pre class="sig"><code>pub fn GlobSet::matching_indices(Self, StringView) -&gt; Array[Int32]</code></pre>
 <p class="doc">Return sorted indices of every pattern in the set matching <code>candidate</code>.</p>
+</div>
+</article>
+<article class="api-item" id="glob-globsetbuilder" data-api-item="GlobSetBuilder">
+<div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">GlobSetBuilder</span></div>
+<pre class="sig"><code>type GlobSetBuilder</code></pre>
+<p class="doc">Incremental builder for compiling heterogeneous <code>Glob</code> matchers into one <code>GlobSet</code>.</p>
+<div class="member" id="glob-globsetbuilder-add" data-api-item="GlobSetBuilder::add">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSetBuilder::add</span></div>
+<pre class="sig"><code>pub fn GlobSetBuilder::add(Self, Glob) -&gt; Self</code></pre>
+<p class="doc">Append a pre-compiled <code>Glob</code> to this builder and return <code>self</code> for chaining.</p>
+</div>
+<div class="member" id="glob-globsetbuilder-add-pattern" data-api-item="GlobSetBuilder::add_pattern">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSetBuilder::add_pattern</span></div>
+<pre class="sig"><code>pub fn GlobSetBuilder::add_pattern(Self, StringView, options? : Options) -&gt; Self raise Refused</code></pre>
+<p class="doc">Compile <code>pattern</code> with <code>options</code>, append it to this builder, and return <code>self</code>.</p>
+</div>
+<div class="member" id="glob-globsetbuilder-build" data-api-item="GlobSetBuilder::build">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSetBuilder::build</span></div>
+<pre class="sig"><code>pub fn GlobSetBuilder::build(Self) -&gt; GlobSet raise Refused</code></pre>
+<p class="doc">Finalize all queued patterns into a prefiltered, single-pass <code>GlobSet</code>.</p>
+</div>
+<div class="member" id="glob-globsetbuilder-length" data-api-item="GlobSetBuilder::length">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSetBuilder::length</span></div>
+<pre class="sig"><code>pub fn GlobSetBuilder::length(Self) -&gt; Int32</code></pre>
+<p class="doc">Number of patterns currently queued in this builder.</p>
+</div>
+<div class="member" id="glob-globsetbuilder-new" data-api-item="GlobSetBuilder::new">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">GlobSetBuilder::new</span></div>
+<pre class="sig"><code>pub fn GlobSetBuilder::new() -&gt; Self</code></pre>
+<p class="doc">Create an empty <code>GlobSetBuilder</code>.</p>
 </div>
 </article>
 <article class="api-item" id="glob-options" data-api-item="Options">
@@ -427,13 +820,60 @@
   case_insensitive : Bool
   dot : Bool
   literal_separator : Bool
+  max_alternations : Int32
 }</code></pre>
 <p class="doc">Matching behavior flags for glob compilation.</p>
-<dl class="fields"><dt><code>case_insensitive : Bool</code></dt><dd>Fold pattern and candidate with Unicode case folding.</dd><dt><code>dot : Bool</code></dt><dd>Allow wildcards to match a leading &#x27;.&#x27; in a segment.</dd><dt><code>literal_separator : Bool</code></dt><dd>Keep &#x27;*&#x27; and &#x27;?&#x27; from crossing &#x27;/&#x27;.</dd></dl>
+<dl class="fields"><dt><code>case_insensitive : Bool</code></dt><dd>Fold pattern and candidate with Unicode case folding.</dd><dt><code>dot : Bool</code></dt><dd>Allow wildcards to match a leading &#x27;.&#x27; in a segment.</dd><dt><code>literal_separator : Bool</code></dt><dd>Keep &#x27;*&#x27; and &#x27;?&#x27; from crossing &#x27;/&#x27;.</dd><dt><code>max_alternations : Int32</code></dt><dd>Maximum expanded brace branches before raising `Exceeded`.</dd></dl>
+<ul class="impl-list"><li>impl Default, @moonknob.Mergeable</li></ul>
 <div class="member" id="glob-options-default" data-api-item="Options::default">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Options::default</span></div>
 <pre class="sig"><code>pub fn Options::default() -&gt; Self</code></pre>
 <p class="doc">Standard strict shell glob options: case-sensitive, hidden <code>.</code> files protected, <code>/</code> explicit.</p>
+</div>
+<div class="member" id="glob-options-resolve" data-api-item="Options::resolve">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">Options::resolve</span></div>
+<pre class="sig"><code>pub fn Options::resolve(config? : Self, case_insensitive? : Bool, dot? : Bool, literal_separator? : Bool, max_alternations? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</code></pre>
+<p class="doc">Resolve an <code>Options</code> record through <code>@moonknob.Merge</code> (<code>Preset &lt; Config &lt; Flat</code>).</p>
+</div>
+</article>
+<article class="api-item" id="glob-taggedglobset" data-api-item="TaggedGlobSet">
+<div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">TaggedGlobSet</span></div>
+<pre class="sig"><code>type TaggedGlobSet[T]</code></pre>
+<p class="doc">Single-pass <code>GlobSet</code> associating each registered pattern with a caller-defined payload tag.</p>
+<div class="member" id="glob-taggedglobset-add-pattern" data-api-item="TaggedGlobSet::add_pattern">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">TaggedGlobSet::add_pattern</span></div>
+<pre class="sig"><code>pub fn[T] TaggedGlobSet::add_pattern(Self[T], StringView, T, options? : Options) -&gt; Unit raise Refused</code></pre>
+<p class="doc">Compile <code>pattern</code> with <code>options</code> and register it with payload <code>tag</code>.</p>
+</div>
+<div class="member" id="glob-taggedglobset-add-tagged" data-api-item="TaggedGlobSet::add_tagged">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">TaggedGlobSet::add_tagged</span></div>
+<pre class="sig"><code>pub fn[T] TaggedGlobSet::add_tagged(Self[T], Glob, T) -&gt; Unit</code></pre>
+<p class="doc">Register a compiled <code>glob</code> associated with payload <code>tag</code>.</p>
+</div>
+<div class="member" id="glob-taggedglobset-length" data-api-item="TaggedGlobSet::length">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">TaggedGlobSet::length</span></div>
+<pre class="sig"><code>pub fn[T] TaggedGlobSet::length(Self[T]) -&gt; Int32</code></pre>
+<p class="doc">Number of tagged rules registered in this set.</p>
+</div>
+<div class="member" id="glob-taggedglobset-matches" data-api-item="TaggedGlobSet::matches">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">TaggedGlobSet::matches</span></div>
+<pre class="sig"><code>pub fn[T] TaggedGlobSet::matches(Self[T], StringView) -&gt; Bool</code></pre>
+<p class="doc">Whether any registered glob matches <code>candidate</code>.</p>
+</div>
+<div class="member" id="glob-taggedglobset-matching-indices" data-api-item="TaggedGlobSet::matching_indices">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">TaggedGlobSet::matching_indices</span></div>
+<pre class="sig"><code>pub fn[T] TaggedGlobSet::matching_indices(Self[T], StringView) -&gt; Array[Int32]</code></pre>
+<p class="doc">Return sorted indices of all registered globs matching <code>candidate</code>.</p>
+</div>
+<div class="member" id="glob-taggedglobset-matching-tags" data-api-item="TaggedGlobSet::matching_tags">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">TaggedGlobSet::matching_tags</span></div>
+<pre class="sig"><code>pub fn[T] TaggedGlobSet::matching_tags(Self[T], StringView) -&gt; ArrayView[T]</code></pre>
+<p class="doc">Return all tags whose associated glob matched <code>candidate</code>, in registration order.</p>
+</div>
+<div class="member" id="glob-taggedglobset-new" data-api-item="TaggedGlobSet::new">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">TaggedGlobSet::new</span></div>
+<pre class="sig"><code>pub fn[T] TaggedGlobSet::new() -&gt; Self[T]</code></pre>
+<p class="doc">Create an empty <code>TaggedGlobSet</code>.</p>
 </div>
 </article>
 <div class="api-section-title">Functions</div>
@@ -442,6 +882,13 @@
 <pre class="sig"><code>pub fn glob_match(StringView, StringView, options? : Options) -&gt; Bool raise Refused</code></pre>
 <p class="doc">One-shot convenience match for <code>pattern</code> against <code>candidate</code>.</p>
 </div>
+<div class="member" id="glob-has-glob-meta" data-api-item="has_glob_meta">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">has_glob_meta</span></div>
+<pre class="sig"><code>pub fn has_glob_meta(StringView) -&gt; Bool</code></pre>
+<p class="doc">Return <code>true</code> when <code>text</code> contains any unescaped glob metacharacter (<code>*</code>, <code>?</code>, <code>[</code>, <code>{</code>).</p>
+</div>
+<div class="api-section-title">Values</div>
+<div class="member" id="glob-options" data-api-item="options"><div class="member__bar"><span class="kind kind--value">let</span><span class="member__name">options</span></div><pre class="sig"><code>pub let options : Options</code></pre><p class="doc">Library preset for <code>Options</code>: case-sensitive, hidden <code>.</code> protected, <code>/</code> literal, 4096 brace cap.</p></div>
 </section>
 <section class="api-pkg" id="ignore-top">
 <span class="api-pkg__path">moonbitstack/moonglob/ignore</span>
@@ -459,10 +906,48 @@
 <dl class="fields"><dt><code>ignored : Bool</code></dt><dd>Whether the path is excluded by the active rules.</dd><dt><code>matched_line : Int32?</code></dt><dd>1-based source line of the last matching rule, or None.</dd><dt><code>negated : Bool</code></dt><dd>Whether that last matching rule was a negation (`!`).</dd></dl>
 <ul class="impl-list"><li>impl Show</li></ul>
 </article>
+<article class="api-item" id="ignore-filterchain" data-api-item="FilterChain">
+<div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">FilterChain</span></div>
+<pre class="sig"><code>type FilterChain</code></pre>
+<p class="doc">Composable Kleisli pipeline of <code>&amp;PathFilter</code> stages combining <code>and_then</code> and <code>or_else</code>.</p>
+<ul class="impl-list"><li>impl PathFilter</li></ul>
+<div class="member" id="ignore-filterchain-and-then" data-api-item="FilterChain::and_then">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FilterChain::and_then</span></div>
+<pre class="sig"><code>pub fn FilterChain::and_then(Self, &amp;PathFilter) -&gt; Self</code></pre>
+<p class="doc">Conjunction combinator: short-circuits on <code>Deny</code>; otherwise lets <code>next</code> veto with <code>Deny</code> or refine <code>Neutral</code>.</p>
+</div>
+<div class="member" id="ignore-filterchain-eval" data-api-item="FilterChain::eval">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FilterChain::eval</span></div>
+<pre class="sig"><code>pub fn FilterChain::eval(Self, @path.FsPath, is_dir? : Bool) -&gt; FilterVerdict</code></pre>
+<p class="doc">Evaluate this <code>FilterChain</code> on <code>path</code> and <code>is_dir</code>.</p>
+</div>
+<div class="member" id="ignore-filterchain-of" data-api-item="FilterChain::of">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FilterChain::of</span></div>
+<pre class="sig"><code>pub fn FilterChain::of(&amp;PathFilter) -&gt; Self</code></pre>
+<p class="doc">Wrap a single <code>&amp;PathFilter</code> as the start of a <code>FilterChain</code>.</p>
+</div>
+<div class="member" id="ignore-filterchain-or-else" data-api-item="FilterChain::or_else">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">FilterChain::or_else</span></div>
+<pre class="sig"><code>pub fn FilterChain::or_else(Self, &amp;PathFilter) -&gt; Self</code></pre>
+<p class="doc">Priority fallback combinator: first decisive <code>Allow</code> or <code>Deny</code> wins; <code>Neutral</code> falls through to <code>next</code>.</p>
+</div>
+</article>
+<article class="api-item" id="ignore-filterverdict" data-api-item="FilterVerdict">
+<div class="api-item__head"><span class="kind kind--type">enum</span><span class="api-item__name">FilterVerdict</span></div>
+<pre class="sig"><code>pub(all) enum FilterVerdict {
+  Allow
+  Deny
+  Neutral
+}</code></pre>
+<p class="doc">Three-way path filtering outcome returned by <code>PathFilter</code> implementations.</p>
+<dl class="fields"><dt><code>Allow</code></dt><dd>Explicitly admit the path (overrides lower-priority exclusions in `or_else`).</dd><dt><code>Deny</code></dt><dd>Exclude the path and prune its subtree when `is_dir` is `true`.</dd><dt><code>Neutral</code></dt><dd>No rule matched; defer to subsequent filters or default policy.</dd></dl>
+<ul class="impl-list"><li>impl Show</li></ul>
+</article>
 <article class="api-item" id="ignore-ignorematcher" data-api-item="IgnoreMatcher">
 <div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">IgnoreMatcher</span></div>
 <pre class="sig"><code>type IgnoreMatcher</code></pre>
 <p class="doc">Ordered <code>.gitignore</code> / <code>.moonignore</code> rule evaluator with last-match-wins and parent-directory exclusion semantics.</p>
+<ul class="impl-list"><li>impl PathFilter</li></ul>
 <div class="member" id="ignore-ignorematcher-add-lines" data-api-item="IgnoreMatcher::add_lines">
 <div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreMatcher::add_lines</span></div>
 <pre class="sig"><code>pub fn IgnoreMatcher::add_lines(Self, StringView) -&gt; Unit raise @glob.Refused</code></pre>
@@ -499,6 +984,113 @@
 <p class="doc">Number of active compiled rules stored in this matcher.</p>
 </div>
 </article>
+<article class="api-item" id="ignore-ignorestack" data-api-item="IgnoreStack">
+<div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">IgnoreStack</span></div>
+<pre class="sig"><code>type IgnoreStack</code></pre>
+<p class="doc">Copy-on-write hierarchical ignore rule stack supporting $O(1)$ <code>fork</code> for sibling or parallel directory traversal without mutating shared ancestor frames.</p>
+<ul class="impl-list"><li>impl PathFilter</li></ul>
+<div class="member" id="ignore-ignorestack-decide" data-api-item="IgnoreStack::decide">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreStack::decide</span></div>
+<pre class="sig"><code>pub fn IgnoreStack::decide(Self, StringView, is_dir? : Bool) -&gt; Decision</code></pre>
+<p class="doc">Evaluate <code>path</code> across all frames in bottom-to-top precedence with parent-exclusion dominance.</p>
+</div>
+<div class="member" id="ignore-ignorestack-depth" data-api-item="IgnoreStack::depth">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreStack::depth</span></div>
+<pre class="sig"><code>pub fn IgnoreStack::depth(Self) -&gt; Int32</code></pre>
+<p class="doc">Number of pushed ignore frames on this stack.</p>
+</div>
+<div class="member" id="ignore-ignorestack-empty" data-api-item="IgnoreStack::empty">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreStack::empty</span></div>
+<pre class="sig"><code>pub fn IgnoreStack::empty(case_insensitive? : Bool) -&gt; Self</code></pre>
+<p class="doc">Construct an empty <code>IgnoreStack</code>.</p>
+</div>
+<div class="member" id="ignore-ignorestack-fork" data-api-item="IgnoreStack::fork">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreStack::fork</span></div>
+<pre class="sig"><code>pub fn IgnoreStack::fork(Self) -&gt; Self</code></pre>
+<p class="doc">Create an $O(1)$ copy-on-write fork sharing all immutable ancestor frames.</p>
+</div>
+<div class="member" id="ignore-ignorestack-is-ignored" data-api-item="IgnoreStack::is_ignored">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreStack::is_ignored</span></div>
+<pre class="sig"><code>pub fn IgnoreStack::is_ignored(Self, StringView, is_dir? : Bool) -&gt; Bool</code></pre>
+<p class="doc">Convenience boolean check returning <code>self.decide(path, is_dir~).ignored</code>.</p>
+</div>
+<div class="member" id="ignore-ignorestack-pop-dir" data-api-item="IgnoreStack::pop_dir">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreStack::pop_dir</span></div>
+<pre class="sig"><code>pub fn IgnoreStack::pop_dir(Self) -&gt; Bool</code></pre>
+<p class="doc">Pop the topmost rule layer; returns <code>false</code> when the stack is already empty.</p>
+</div>
+<div class="member" id="ignore-ignorestack-push-dir" data-api-item="IgnoreStack::push_dir">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreStack::push_dir</span></div>
+<pre class="sig"><code>pub fn IgnoreStack::push_dir(Self, StringView, StringView) -&gt; Unit raise @glob.Refused</code></pre>
+<p class="doc">Push a new immutable rule layer scoped to subdirectory <code>dir</code> (empty string for root).</p>
+</div>
+<div class="member" id="ignore-ignorestack-rule-count" data-api-item="IgnoreStack::rule_count">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">IgnoreStack::rule_count</span></div>
+<pre class="sig"><code>pub fn IgnoreStack::rule_count(Self) -&gt; Int32</code></pre>
+<p class="doc">Total compiled rules across all frames currently on this stack.</p>
+</div>
+</article>
+<article class="api-item" id="ignore-overridedecision" data-api-item="OverrideDecision">
+<div class="api-item__head"><span class="kind kind--type">enum</span><span class="api-item__name">OverrideDecision</span></div>
+<pre class="sig"><code>pub(all) enum OverrideDecision {
+  Whitelist
+  Ignore
+  Neutral
+}</code></pre>
+<p class="doc">Precedence verdict returned by <code>OverrideMatcher::decide</code>.</p>
+<dl class="fields"><dt><code>Whitelist</code></dt><dd>Explicitly admitted with highest precedence.</dd><dt><code>Ignore</code></dt><dd>Explicitly excluded with highest precedence.</dd><dt><code>Neutral</code></dt><dd>No override rule matched; defer to lower-priority matchers.</dd></dl>
+<ul class="impl-list"><li>impl Show</li></ul>
+</article>
+<article class="api-item" id="ignore-overridematcher" data-api-item="OverrideMatcher">
+<div class="api-item__head"><span class="kind kind--type">type</span><span class="api-item__name">OverrideMatcher</span></div>
+<pre class="sig"><code>type OverrideMatcher</code></pre>
+<p class="doc">Highest-precedence CLI override matcher (<code>--glob &#x27;*.mbt&#x27;</code> whitelists and <code>--glob &#x27;!target/**&#x27;</code> exclusions) layered above <code>.gitignore</code> / <code>.moonignore</code>.</p>
+<ul class="impl-list"><li>impl PathFilter</li></ul>
+<div class="member" id="ignore-overridematcher-add" data-api-item="OverrideMatcher::add">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">OverrideMatcher::add</span></div>
+<pre class="sig"><code>pub fn OverrideMatcher::add(Self, StringView) -&gt; Unit raise @glob.Refused</code></pre>
+<p class="doc">Add an override pattern: a leading <code>!</code> registers an <code>Ignore</code> rule, otherwise a <code>Whitelist</code> rule.</p>
+</div>
+<div class="member" id="ignore-overridematcher-add-ignore" data-api-item="OverrideMatcher::add_ignore">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">OverrideMatcher::add_ignore</span></div>
+<pre class="sig"><code>pub fn OverrideMatcher::add_ignore(Self, StringView) -&gt; Unit raise @glob.Refused</code></pre>
+<p class="doc">Explicitly add an <code>Ignore</code> override rule without <code>!</code> prefix parsing.</p>
+</div>
+<div class="member" id="ignore-overridematcher-add-whitelist" data-api-item="OverrideMatcher::add_whitelist">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">OverrideMatcher::add_whitelist</span></div>
+<pre class="sig"><code>pub fn OverrideMatcher::add_whitelist(Self, StringView) -&gt; Unit raise @glob.Refused</code></pre>
+<p class="doc">Explicitly add a <code>Whitelist</code> override rule without <code>!</code> prefix parsing.</p>
+</div>
+<div class="member" id="ignore-overridematcher-decide" data-api-item="OverrideMatcher::decide">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">OverrideMatcher::decide</span></div>
+<pre class="sig"><code>pub fn OverrideMatcher::decide(Self, StringView, is_dir? : Bool) -&gt; OverrideDecision</code></pre>
+<p class="doc">Evaluate <code>path</code> against override rules (<code>Whitelist</code>, <code>Ignore</code>, or <code>Neutral</code>).</p>
+</div>
+<div class="member" id="ignore-overridematcher-empty" data-api-item="OverrideMatcher::empty">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">OverrideMatcher::empty</span></div>
+<pre class="sig"><code>pub fn OverrideMatcher::empty(case_insensitive? : Bool) -&gt; Self</code></pre>
+<p class="doc">Construct an empty <code>OverrideMatcher</code>.</p>
+</div>
+<div class="member" id="ignore-overridematcher-rule-count" data-api-item="OverrideMatcher::rule_count">
+<div class="member__bar"><span class="kind kind--method">method</span><span class="member__name">OverrideMatcher::rule_count</span></div>
+<pre class="sig"><code>pub fn OverrideMatcher::rule_count(Self) -&gt; Int32</code></pre>
+<p class="doc">Number of compiled override rules stored in this matcher.</p>
+</div>
+</article>
+<article class="api-item" id="ignore-pathfilter" data-api-item="PathFilter">
+<div class="api-item__head"><span class="kind kind--type">trait</span><span class="api-item__name">PathFilter</span></div>
+<pre class="sig"><code>pub(open) trait PathFilter {
+  fn filter_path(Self, @path.FsPath, is_dir~ : Bool) -&gt; FilterVerdict
+}</code></pre>
+<p class="doc">Open path filtering contract shared by built-in matchers and user-defined filters.</p>
+<dl class="fields"><dt><code>fn filter_path(Self, @path.FsPath, is_dir~ : Bool) -&gt; FilterVerdict</code></dt><dd>—</dd></dl>
+</article>
+<div class="api-section-title">Functions</div>
+<div class="member" id="ignore-walk-virtual" data-api-item="walk_virtual">
+<div class="member__bar"><span class="kind kind--fn">fn</span><span class="member__name">walk_virtual</span></div>
+<pre class="sig"><code>pub fn[N] walk_virtual(@path.FsPath, (@path.FsPath) -&gt; Array[(String, Bool, N)], &amp;PathFilter) -&gt; Iter[(@path.FsPath, N)]</code></pre>
+<p class="doc">Traverse a virtual directory tree without filesystem I/O, pruning any directory subtree for which <code>filter</code> returns <code>Deny</code> before invoking <code>list_children</code>.</p>
+</div>
 </section>
     </div>
   </div>

@@ -2,7 +2,15 @@
 package "moonbitstack/moonglob/laws"
 
 // Values
+pub fn law_brace_expansion_bounded(Int32, Int32, Int32) -> Bool
+
 pub fn law_glob_depth_bounded(Int32, Int32) -> Bool
+
+pub fn law_jail_stack_nonnegative(Int32, Int32) -> Bool
+
+pub fn law_normalize_idempotent(Int32, Int32, Int32) -> Bool
+
+pub fn law_parent_ignore_monotone(Bool, Bool) -> Bool
 
 pub fn law_segment_count_monotone(Int32, Int32) -> Bool
 

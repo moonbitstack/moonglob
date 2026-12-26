@@ -21,18 +21,14 @@ test "hidden dot file protection and Unicode case folding" {
   assert_false(@glob.glob_match("*.env", ".env"))
   assert_true(@glob.glob_match(".*", ".env"))
   assert_true(
-    @glob.glob_match("*.env", ".env", options={
-      case_insensitive: false,
-      dot: true,
-      literal_separator: true,
-    }),
+    @glob.glob_match("*.env", ".env", options=@glob.Options::resolve(dot=true)),
   )
   assert_true(
-    @glob.glob_match("BUILD/*.MD", "build/readme.md", options={
-      case_insensitive: true,
-      dot: false,
-      literal_separator: true,
-    }),
+    @glob.glob_match(
+      "BUILD/*.MD",
+      "build/readme.md",
+      options=@glob.Options::resolve(case_insensitive=true),
+    ),
   )
   assert_true(@glob.glob_match("a/**/z", "a\\x\\y\\z"))
 }

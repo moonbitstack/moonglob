@@ -5,4 +5,5 @@
 
 import {
   "moonbitstack/moonglob/glob",
+  "moonbitstack/moonglob/path",
 }

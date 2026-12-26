@@ -29,7 +29,7 @@ FUNCTION = re.compile(r"^pub\s+fn(?:\[[^\]]*\])?\s+(\w+)\s*\(")
 VALUE = re.compile(r"^pub\s+let\s+(\w+)")
 TYPE_ALIAS = re.compile(r"^pub\s+type\s+(\w+)")
 USING = re.compile(r"^pub\s+using\s+@(\w+)\s*\{(.*)\}", re.S)
-IMPL = re.compile(r"^pub\s+impl(?:\[[^\]]*\])?\s+(.+?)\s+for\s+(\w+)")
+IMPL = re.compile(r"^pub\s+impl(?:\[[^\]]*\])?\s+(.+?)\s+for\s+([@\w.]+)")
 
 
 def esc(text):
@@ -43,10 +43,16 @@ def slug(text):
 def prose(text):
     if not text:
         return ""
-    out = esc(text)
-    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
-    out = re.sub(r"(https?://[^\s<]+)", r'<a href="\1">\1</a>', out)
-    return f'<p class="doc">{out}</p>'
+    paras = []
+    for para in text.split("\n\n"):
+        p = para.strip()
+        if not p:
+            continue
+        out = esc(p)
+        out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+        out = re.sub(r"(https?://[^\s<]+)", r'<a href="\1">\1</a>', out)
+        paras.append(f'<p class="doc">{out}</p>')
+    return "\n".join(paras)
 
 
 def intro_of(folder):
@@ -109,7 +115,7 @@ def parse_mbti(folder):
         text = "\n".join(line.rstrip() for line in block)
         first = text.splitlines()[0].strip()
 
-        m = re.match(r"^pub\s+impl(?:\[[^\]]*\])?\s+(.+?)\s+for\s+(\w+)", first)
+        m = re.match(r"^pub\s+impl(?:\[[^\]]*\])?\s+(.+?)\s+for\s+([@\w.]+)", first)
         if m:
             items.append({"kind": "impl", "name": f"{m.group(2)}: {m.group(1)}", "target": m.group(2), "text": text})
             continue
@@ -168,7 +174,16 @@ def docs_of(folder):
             m = DECL.match(raw)
             if m:
                 name = m.group(2)
-                text = " ".join(p for p in pending if p)
+                paras, cur = [], []
+                for p in pending:
+                    if p:
+                        cur.append(p)
+                    elif cur:
+                        paras.append(" ".join(cur))
+                        cur = []
+                if cur:
+                    paras.append(" ".join(cur))
+                text = "\n\n".join(paras)
                 if text:
                     out[name] = text
                 pending = []

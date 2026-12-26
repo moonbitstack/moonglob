@@ -30,18 +30,18 @@ test "segment wildcards stay inside one segment unless relaxed" {
   assert_false(@glob.glob_match("a?c", "a/c"))
 
   assert_true(
-    @glob.glob_match("src/*.mbt", "src/a/b.mbt", options={
-      case_insensitive: false,
-      dot: false,
-      literal_separator: false,
-    }),
+    @glob.glob_match(
+      "src/*.mbt",
+      "src/a/b.mbt",
+      options=@glob.Options::resolve(literal_separator=false),
+    ),
   )
   assert_true(
-    @glob.glob_match("a?c", "a/c", options={
-      case_insensitive: false,
-      dot: false,
-      literal_separator: false,
-    }),
+    @glob.glob_match(
+      "a?c",
+      "a/c",
+      options=@glob.Options::resolve(literal_separator=false),
+    ),
   )
 }
 
@@ -76,28 +76,24 @@ test "dot guard and Unicode case folding options" {
   assert_false(@glob.glob_match("*.env", ".env"))
   assert_false(@glob.glob_match("*", ".hidden"))
   assert_true(
-    @glob.glob_match("*.env", ".env", options={
-      case_insensitive: false,
-      dot: true,
-      literal_separator: true,
-    }),
+    @glob.glob_match("*.env", ".env", options=@glob.Options::resolve(dot=true)),
   )
   assert_true(@glob.glob_match(".*", ".env"))
 
   assert_false(@glob.glob_match("SRC/*.MBT", "src/main.mbt"))
   assert_true(
-    @glob.glob_match("SRC/*.MBT", "src/main.mbt", options={
-      case_insensitive: true,
-      dot: false,
-      literal_separator: true,
-    }),
+    @glob.glob_match(
+      "SRC/*.MBT",
+      "src/main.mbt",
+      options=@glob.Options::resolve(case_insensitive=true),
+    ),
   )
   assert_true(
-    @glob.glob_match("straße/*.MBT", "STRASSE/readme.mbt", options={
-      case_insensitive: true,
-      dot: false,
-      literal_separator: true,
-    }),
+    @glob.glob_match(
+      "straße/*.MBT",
+      "STRASSE/readme.mbt",
+      options=@glob.Options::resolve(case_insensitive=true),
+    ),
   )
 }
 

@@ -68,6 +68,8 @@ fn glob_error_json(err : @glob.Refused) -> Json {
     InvalidRange(msg) => ("InvalidRange", "inverted range \{msg}")
     EmptyPattern => ("EmptyPattern", "pattern is empty")
     InvalidRegex(msg) => ("InvalidRegex", msg)
+    Exceeded(limit~, got~) =>
+      ("Exceeded", "brace expansion produced \{got} branches (limit \{limit})")
   }
   object_of([
     ("ok", Json::boolean(false)),
@@ -181,7 +183,7 @@ pub fn glob_probe(
   dot : Bool,
   literal_separator : Bool,
 ) -> String {
-  let opts : @glob.Options = { case_insensitive, dot, literal_separator, }
+  let opts = @glob.Options::resolve(case_insensitive~, dot~, literal_separator~)
   let payload = try {
     let g = @glob.Glob::compile(pattern, options=opts)
     object_of([
@@ -206,7 +208,7 @@ pub fn globset_probe(
   dot : Bool,
   literal_separator : Bool,
 ) -> String {
-  let opts : @glob.Options = { case_insensitive, dot, literal_separator, }
+  let opts = @glob.Options::resolve(case_insensitive~, dot~, literal_separator~)
   let payload = try {
     let lines : Array[String] = []
     for raw_line in patterns_text.split("\n") {

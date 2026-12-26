@@ -10,20 +10,42 @@ import {
 // Values
 pub fn glob_match(StringView, StringView, options? : @glob.Options) -> Bool raise @glob.Refused
 
+pub fn has_glob_meta(StringView) -> Bool
+
+pub fn is_safe_archive_entry(StringView, options? : @path.JailOptions) -> Bool
+
+pub let jail_options : @path.JailOptions
+
 pub fn jail_resolve(StringView, StringView, flavor? : @path.Flavor) -> String raise @path.Refused
 
 pub fn join_path(StringView, StringView, flavor? : @path.Flavor) -> String raise @path.Refused
 
 pub fn normalize_path(StringView, flavor? : @path.Flavor) -> String raise @path.Refused
 
+pub fn normalize_slashes(StringView) -> String
+
+pub let options : @glob.Options
+
 pub fn replace_ext(StringView, StringView, flavor? : @path.Flavor) -> String raise @path.Refused
+
+pub fn strip_prefix(StringView, StringView, flavor? : @path.Flavor) -> String? raise @path.Refused
+
+pub fn[N] walk_virtual(@path.FsPath, (@path.FsPath) -> Array[(String, Bool, N)], &@ignore.PathFilter) -> Iter[(@path.FsPath, N)]
 
 // Errors
 
 // Types and methods
 
 // Type aliases
+pub using @path {type Component}
+
 pub using @ignore {type Decision}
+
+pub using @glob {type Diagnostic}
+
+pub using @ignore {type FilterChain}
+
+pub using @ignore {type FilterVerdict}
 
 pub using @path {type Flavor}
 
@@ -31,12 +53,32 @@ pub using @path {type FsPath}
 
 pub using @glob {type Glob}
 
+pub using @glob {type GlobCaptures}
+
 pub using @glob {type GlobSet}
+
+pub using @glob {type GlobSetBuilder}
 
 pub using @ignore {type IgnoreMatcher}
 
+pub using @ignore {type IgnoreStack}
+
+pub using @path {type Jail}
+
+pub using @path {type JailOptions}
+
+pub using @path {type JailedPath}
+
 pub using @glob {type Options}
 
+pub using @ignore {type OverrideDecision}
+
+pub using @ignore {type OverrideMatcher}
+
 pub using @path {type Root}
+
+pub using @glob {type TaggedGlobSet}
+
+pub using @ignore {trait PathFilter}
 
 // Traits

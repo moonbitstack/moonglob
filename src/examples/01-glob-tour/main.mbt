@@ -4,14 +4,41 @@
 ///|
 fn main {
   try {
-    let jailed = @moonglob.jail_resolve("/srv/repo", "src/pkg/../lib.mbt")
-    println("jailed=\{jailed}")
-    let hit = @moonglob.glob_match("src/**/*.mbt", "src/sub/lib.mbt")
-    println("glob=\{hit}")
-    let matcher = @moonglob.IgnoreMatcher::parse("target/\n*.tmp\n!keep.tmp\n")
+    let jail = @moonglob.Jail::new("/srv/repo")
+    let verified = jail.resolve("src/pkg/../lib.mbt")
+    println("jailed=\{verified.to_posix_string()} rel=\{verified.rel_path()}")
+
+    let g = @moonglob.Glob::compile("src/**/test_*.mbt")
+    let (base, rem) = g.partition()
+    println("partition base=\{base} rem=\{rem.pattern()}")
+    match g.captures("src/a/b/test_foo.mbt") {
+      Some(caps) => println("expanded=\{caps.expand("out/$1/$2.mjs")}")
+      None => println("no capture")
+    }
+
+    let tagged : @moonglob.TaggedGlobSet[String] = @moonglob.TaggedGlobSet::new()
+    tagged.add_pattern("**/*.mbt", "moonbit")
+    tagged.add_pattern("src/**", "source")
+    let tags = tagged.matching_tags("src/sub/lib.mbt")
+    println("tags=\{tags.length()} first=\{tags[0]}")
+
+    let stack = @moonglob.IgnoreStack::empty()
+    stack.push_dir("", "target/\n*.tmp\n")
+    stack.push_dir("src", "!keep.tmp\n")
     println(
-      "ignored=\{matcher.is_ignored("debug.tmp")} keep=\{matcher.is_ignored("keep.tmp")}",
+      "ignored=\{stack.is_ignored("debug.tmp")} keep=\{stack.is_ignored("src/keep.tmp")}",
     )
+
+    let root = @moonglob.FsPath::parse(".")
+    let children = fn(dir : @moonglob.FsPath) -> Array[(String, Bool, String)] {
+      match dir.to_posix_string() {
+        "." => [("src", true, "dir"), ("target", true, "dir")]
+        "src" => [("lib.mbt", false, "file")]
+        _ => []
+      }
+    }
+    let walked = @moonglob.walk_virtual(root, children, stack).collect()
+    println("walked=\{walked.length()}")
   } catch {
     err => println("error: \{err}")
   }

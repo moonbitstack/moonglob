@@ -3,10 +3,17 @@ package "moonbitstack/moonglob/glob"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonglob/path",
+  "moonbitstack/moonknob",
 }
 
 // Values
 pub fn glob_match(StringView, StringView, options? : Options) -> Bool raise Refused
+
+pub fn has_glob_meta(StringView) -> Bool
+
+pub let options : Options
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -16,29 +23,82 @@ pub(all) suberror Refused {
   InvalidRange(String)
   EmptyPattern
   InvalidRegex(String)
+  Exceeded(limit~ : Int32, got~ : Int32)
 }
+pub fn Refused::diagnostic(Self, StringView) -> Diagnostic
 pub impl Show for Refused
 
 // Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Diagnostic {
+  start : Int32
+  stop : Int32
+  message : String
+}
+pub fn Diagnostic::render(Self, StringView) -> String
+pub impl Show for Diagnostic
+
 type Glob
+pub fn Glob::all(ArrayView[Self]) -> Self
+pub fn Glob::any(ArrayView[Self]) -> Self
+pub fn Glob::captures(Self, StringView) -> GlobCaptures?
 pub fn Glob::compile(StringView, options? : Options) -> Self raise Refused
 pub fn Glob::matches(Self, StringView) -> Bool
+pub fn Glob::not_(Self) -> Self
+pub fn Glob::options(Self) -> Options
+pub fn Glob::partition(Self) -> (@path.FsPath, Self)
 pub fn Glob::pattern(Self) -> String
 pub fn Glob::regex_source(Self) -> String
 
+#derive(Eq, @debug.Debug)
+type GlobCaptures
+#alias("_[_]")
+pub fn GlobCaptures::at(Self, Int32) -> String
+pub fn GlobCaptures::expand(Self, StringView) -> String
+pub fn GlobCaptures::get(Self, Int32) -> String?
+pub fn GlobCaptures::length(Self) -> Int32
+pub fn GlobCaptures::matched(Self) -> String
+pub fn GlobCaptures::to_array(Self) -> Array[String]
+pub impl Show for GlobCaptures
+
 type GlobSet
+pub fn GlobSet::builder() -> GlobSetBuilder
 pub fn GlobSet::compile(ArrayView[String], options? : Options) -> Self raise Refused
+pub fn GlobSet::empty() -> Self
+pub fn GlobSet::is_empty(Self) -> Bool
 pub fn GlobSet::length(Self) -> Int32
 pub fn GlobSet::matches(Self, StringView) -> Bool
+pub fn GlobSet::matches_all(Self, StringView) -> Bool
 pub fn GlobSet::matching_indices(Self, StringView) -> Array[Int32]
 
-#derive(Eq, @debug.Debug)
+type GlobSetBuilder
+pub fn GlobSetBuilder::add(Self, Glob) -> Self
+pub fn GlobSetBuilder::add_pattern(Self, StringView, options? : Options) -> Self raise Refused
+pub fn GlobSetBuilder::build(Self) -> GlobSet raise Refused
+pub fn GlobSetBuilder::length(Self) -> Int32
+pub fn GlobSetBuilder::new() -> Self
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Options {
   case_insensitive : Bool
   dot : Bool
   literal_separator : Bool
+  max_alternations : Int32
 }
 pub fn Options::default() -> Self
+#callsite(autofill(loc))
+pub fn Options::resolve(config? : Self, case_insensitive? : Bool, dot? : Bool, literal_separator? : Bool, max_alternations? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub impl Default for Options
+pub impl @moonknob.Mergeable for Options
+
+type TaggedGlobSet[T]
+pub fn[T] TaggedGlobSet::add_pattern(Self[T], StringView, T, options? : Options) -> Unit raise Refused
+pub fn[T] TaggedGlobSet::add_tagged(Self[T], Glob, T) -> Unit
+pub fn[T] TaggedGlobSet::length(Self[T]) -> Int32
+pub fn[T] TaggedGlobSet::matches(Self[T], StringView) -> Bool
+pub fn[T] TaggedGlobSet::matching_indices(Self[T], StringView) -> Array[Int32]
+pub fn[T] TaggedGlobSet::matching_tags(Self[T], StringView) -> ArrayView[T]
+pub fn[T] TaggedGlobSet::new() -> Self[T]
 
 // Type aliases
 

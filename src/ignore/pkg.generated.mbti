@@ -3,21 +3,39 @@ package "moonbitstack/moonglob/ignore"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitstack/moonglob/glob",
+  "moonbitstack/moonglob/path",
 }
 
 // Values
+pub fn[N] walk_virtual(@path.FsPath, (@path.FsPath) -> Array[(String, Bool, N)], &PathFilter) -> Iter[(@path.FsPath, N)]
 
 // Errors
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Decision {
   ignored : Bool
   matched_line : Int32?
   negated : Bool
 }
 pub impl Show for Decision
+
+type FilterChain
+pub fn FilterChain::and_then(Self, &PathFilter) -> Self
+pub fn FilterChain::eval(Self, @path.FsPath, is_dir? : Bool) -> FilterVerdict
+pub fn FilterChain::of(&PathFilter) -> Self
+pub fn FilterChain::or_else(Self, &PathFilter) -> Self
+pub impl PathFilter for FilterChain
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum FilterVerdict {
+  Allow
+  Deny
+  Neutral
+}
+pub impl Show for FilterVerdict
 
 type IgnoreMatcher
 pub fn IgnoreMatcher::add_lines(Self, StringView) -> Unit raise @glob.Refused
@@ -27,7 +45,41 @@ pub fn IgnoreMatcher::empty(case_insensitive? : Bool) -> Self
 pub fn IgnoreMatcher::is_ignored(Self, StringView, is_dir? : Bool) -> Bool
 pub fn IgnoreMatcher::parse(StringView, case_insensitive? : Bool) -> Self raise @glob.Refused
 pub fn IgnoreMatcher::rule_count(Self) -> Int32
+pub impl PathFilter for IgnoreMatcher
+
+type IgnoreStack
+pub fn IgnoreStack::decide(Self, StringView, is_dir? : Bool) -> Decision
+pub fn IgnoreStack::depth(Self) -> Int32
+pub fn IgnoreStack::empty(case_insensitive? : Bool) -> Self
+pub fn IgnoreStack::fork(Self) -> Self
+pub fn IgnoreStack::is_ignored(Self, StringView, is_dir? : Bool) -> Bool
+pub fn IgnoreStack::pop_dir(Self) -> Bool
+pub fn IgnoreStack::push_dir(Self, StringView, StringView) -> Unit raise @glob.Refused
+pub fn IgnoreStack::rule_count(Self) -> Int32
+pub impl PathFilter for IgnoreStack
+
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum OverrideDecision {
+  Whitelist
+  Ignore
+  Neutral
+}
+pub impl Show for OverrideDecision
+
+type OverrideMatcher
+pub fn OverrideMatcher::add(Self, StringView) -> Unit raise @glob.Refused
+pub fn OverrideMatcher::add_ignore(Self, StringView) -> Unit raise @glob.Refused
+pub fn OverrideMatcher::add_whitelist(Self, StringView) -> Unit raise @glob.Refused
+pub fn OverrideMatcher::decide(Self, StringView, is_dir? : Bool) -> OverrideDecision
+pub fn OverrideMatcher::empty(case_insensitive? : Bool) -> Self
+pub fn OverrideMatcher::rule_count(Self) -> Int32
+pub impl PathFilter for OverrideMatcher
 
 // Type aliases
 
 // Traits
+pub(open) trait PathFilter {
+  fn filter_path(Self, @path.FsPath, is_dir~ : Bool) -> FilterVerdict
+}
+pub impl PathFilter for @glob.Glob
+pub impl PathFilter for @glob.GlobSet

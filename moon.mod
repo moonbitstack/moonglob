@@ -1,10 +1,11 @@
 name = "moonbitstack/moonglob"
 
-version = "0.3.0"
+version = "0.4.0"
 
 import {
-  "moonbitstack/moonregex@0.3.0",
-  "moonbitstack/moonucd@0.3.0",
+  "moonbitstack/moonregex@0.4.0",
+  "moonbitstack/moonucd@0.4.0",
+  "moonbitstack/moonknob@0.5.0",
 }
 
 readme = "README.md"
@@ -16,11 +17,18 @@ license = "Apache-2.0"
 keywords = [
   "path",
   "glob",
+  "globset",
   "gitignore",
   "ignore",
   "fnmatch",
+  "wildmatch",
+  "camino",
+  "wax",
   "sandbox",
+  "jail",
+  "zip-slip",
   "path-normalization",
+  "path-filter",
   "ignore-crate",
   "minimatch",
   "picomatch",

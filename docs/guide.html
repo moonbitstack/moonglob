@@ -259,7 +259,16 @@ relative      = "../log/app/app.log"</div>
         <div class="snippet">
           <div class="proof-box">
             <div class="proof-box__bar"><span>Snippet 04</span><span>traversal · NUL · device names</span></div>
-<pre data-lang="mbt"><code><span class="c-kw">let</span> escaped = <span class="c-kw">try</span> {
+<pre data-lang="mbt"><code><span class="c-kw">let</span> jail = @moonglob.Jail::new(
+  <span class="c-str">"/srv/repo"</span>,
+  options=@moonglob.JailOptions::resolve(unicode_nfc=<span class="c-kw">true</span>),
+)
+<span class="c-kw">let</span> witness = jail.resolve(<span class="c-str">"src/./lib/../main.mbt"</span>)
+assert_eq(witness.to_posix_string(), <span class="c-str">"/srv/repo/src/main.mbt"</span>)
+assert_true(@moonglob.is_safe_archive_entry(<span class="c-str">"src/main.mbt"</span>))
+assert_false(@moonglob.is_safe_archive_entry(<span class="c-str">"file.txt:$DATA"</span>))
+
+<span class="c-kw">let</span> escaped = <span class="c-kw">try</span> {
   <span class="c-kw">let</span> _ = @moonglob.jail_resolve(<span class="c-str">"/srv/repo"</span>, <span class="c-str">"a/../../etc/passwd"</span>)
   <span class="c-kw">false</span>
 } <span class="c-kw">catch</span> {
@@ -309,14 +318,21 @@ assert_false(@moonglob.glob_match(<span class="c-str">"src/**/*.mbt"</span>, <sp
 assert_true(@moonglob.glob_match(<span class="c-str">"v[0-9].txt"</span>, <span class="c-str">"v7.txt"</span>))
 assert_false(@moonglob.glob_match(<span class="c-str">"v[!0-9].txt"</span>, <span class="c-str">"v7.txt"</span>))
 assert_true(@moonglob.glob_match(<span class="c-str">"src/{lib,main}.mbt"</span>, <span class="c-str">"src/main.mbt"</span>))
-assert_true(@moonglob.glob_match(<span class="c-str">"BUILD/*.MD"</span>, <span class="c-str">"build/readme.md"</span>, options={
-  case_insensitive: <span class="c-kw">true</span>,
-  dot: <span class="c-kw">false</span>,
-  literal_separator: <span class="c-kw">true</span>,
-}))
+assert_true(@moonglob.glob_match(
+  <span class="c-str">"BUILD/*.MD"</span>,
+  <span class="c-str">"build/readme.md"</span>,
+  options=@moonglob.Options::resolve(case_insensitive=<span class="c-kw">true</span>),
+))
 
 <span class="c-kw">let</span> g = @moonglob.Glob::compile(<span class="c-str">"src/**/*.mbt"</span>)
 assert_eq(g.regex_source(), <span class="c-str">"src/(?:[^./][^/]*/)*[^./][^/]*\\.mbt"</span>)
+<span class="c-kw">let</span> (base, rem) = g.partition()
+assert_eq(base.to_posix_string(), <span class="c-str">"src"</span>)
+assert_eq(rem.pattern(), <span class="c-str">"**/*.mbt"</span>)
+<span class="c-kw">let</span> caps = @moonglob.Glob::compile(<span class="c-str">"src/**/test_*.mbt"</span>)
+  .captures(<span class="c-str">"src/a/b/test_foo.mbt"</span>)
+  .unwrap()
+assert_eq(caps.expand(<span class="c-str">"out/$1/$2.mjs"</span>), <span class="c-str">"out/a/b/foo.mjs"</span>)
 <span class="c-kw">let</span> set = @moonglob.GlobSet::compile([
   <span class="c-str">"src/**/*.mbt"</span>, <span class="c-str">"tests/*.mbt"</span>, <span class="c-str">"README.md"</span>,
 ])
@@ -396,7 +412,17 @@ extra.add_lines(<span class="c-str">"secret/\n"</span>)
 assert_eq(extra.rule_count(), <span class="c-kw">3</span>)
 assert_true(extra.is_ignored(<span class="c-str">"dir/drop.tmp"</span>))
 assert_false(extra.is_ignored(<span class="c-str">"dir/keep.tmp"</span>))
-assert_true(extra.is_ignored(<span class="c-str">"secret/key"</span>))</code></pre>
+assert_true(extra.is_ignored(<span class="c-str">"secret/key"</span>))
+
+<span class="c-kw">let</span> stack = @moonglob.IgnoreStack::empty()
+stack.push_dir(<span class="c-str">""</span>, <span class="c-str">"dist/\n"</span>)
+<span class="c-kw">let</span> ov = @moonglob.OverrideMatcher::empty()
+ov.add(<span class="c-str">"dist/bundle.js"</span>)
+<span class="c-kw">let</span> pipeline = @moonglob.FilterChain::of(ov).or_else(stack)
+assert_eq(
+  pipeline.eval(@moonglob.FsPath::parse(<span class="c-str">"dist/bundle.js"</span>)),
+  @ignore.Allow,
+)</code></pre>
           </div>
           <div class="out-label">Output</div>
           <div class="out-box">rule_count()                  = 5

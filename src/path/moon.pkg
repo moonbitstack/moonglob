@@ -4,4 +4,10 @@
 // https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html
 
 import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonucd/normalize" @ucd_norm,
 }
+
+import {
+  "moonbitlang/core/json",
+} for "test"
